@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import Board from "./components/Board";
 import Header from "./components/Header";
 import LogSection from "./components/LogSection";
@@ -7,48 +7,122 @@ import LobbyScreen from "./components/LobbyScreen";
 import type { PlayerConfig } from "./types";
 
 import PodsData from "./data/pods";
+import { potionItem, rockItem, holoItem } from "./data/items";
 import BuildingsData from "./data/buildings";
-import ItemsData from "./data/items";
 
-import { Direction } from "./types";
+import { Direction, PodState } from "./types";
 
 import { usePlayersStore, useBoardStore, useGameStore } from "./store";
+import {
+  getRandomBorderCoordinates,
+  getRandomCoordinates,
+} from "./utils/boardGenerator";
+import { getCoordinateKey } from "./utils";
 
 import "./App.scss";
 
+const POTION_ITEMS_PER_PLAYER = 10;
+const ROCK_ITEMS_PER_PLAYER = 15;
+const HOLO_ITEMS_PER_PLAYER = 2;
+
 function App() {
-  const { setBuildings, setPods, size, setItems } = useBoardStore();
+  const {
+    setBuildings,
+    setPods,
+    setItems,
+    size,
+    buildingsMap,
+    shelterCoordinate,
+  } = useBoardStore();
   const { setPlayers } = usePlayersStore();
   const { winner, gameStarted, startGame } = useGameStore();
 
   useEffect(() => {
     setBuildings(BuildingsData);
-    setPods(PodsData);
-    setItems(ItemsData);
-  }, [setBuildings, setPods, setItems]);
+  }, [setBuildings]);
 
-  function onGameStart(configs: PlayerConfig[]) {
-    const totalPlayers = configs.length;
-    setPlayers(
-      configs.map((config, i) => ({
-        id: `player-${i + 1}`,
+  const onGameStart = useCallback(
+    (playerConfig: PlayerConfig[]) => {
+      const occupiedKeys = new Set(buildingsMap.keys());
+      occupiedKeys.add(getCoordinateKey(shelterCoordinate));
+
+      const playerStartCoordinates = getRandomBorderCoordinates({
+        boardSize: size,
+        totalPlayers: playerConfig.length,
+        occupiedKeys,
+      });
+
+      playerStartCoordinates.forEach((coord) =>
+        occupiedKeys.add(getCoordinateKey(coord)),
+      );
+
+      const allPodConfigs = [...PodsData, ...PodsData, ...PodsData];
+
+      const podCoordinates = getRandomCoordinates({
+        boardSize: size,
+        totalElements: allPodConfigs.length,
+        occupiedKeys,
+      });
+
+      setPlayers(
+        playerConfig.map((config, i) => ({
+          id: `player-${i + 1}`,
+          name: config.name,
+          color: config.color,
+          healthPoints: 5,
+          inventory: [],
+          die: 0,
+          stepsRemaining: 0,
+          coordinate: playerStartCoordinates[i],
+        })),
+      );
+
+      const pods = allPodConfigs.map((config, i) => ({
+        id: `pod-${i + 1}`,
         name: config.name,
-        color: config.color,
-        healthPoints: 10,
-        inventory: [],
-        die: 0,
-        stepsRemaining: 0,
-        coordinate: {
-          x:
-            totalPlayers === 1
-              ? 0
-              : Math.round((i * (size - 1)) / (totalPlayers - 1)),
-          y: 0,
-        },
-      })),
-    );
-    startGame();
-  }
+        damage: config.damage,
+        duration: config.duration,
+        state: PodState.idle,
+        activeTurnsRemaining: 0,
+        coordinate: podCoordinates[i],
+      }));
+
+      pods.forEach((pod) => occupiedKeys.add(getCoordinateKey(pod.coordinate)));
+
+      const totalPlayers = playerConfig.length;
+      const allItemConfigs = [
+        ...Array(POTION_ITEMS_PER_PLAYER * totalPlayers).fill(potionItem),
+        ...Array(ROCK_ITEMS_PER_PLAYER * totalPlayers).fill(rockItem),
+        ...Array(HOLO_ITEMS_PER_PLAYER * totalPlayers).fill(holoItem),
+      ];
+
+      const itemCoordinates = getRandomCoordinates({
+        boardSize: size,
+        totalElements: allItemConfigs.length,
+        occupiedKeys,
+      });
+
+      setPods(pods);
+      setItems(
+        allItemConfigs.map((config, i) => ({
+          ...config,
+          id: `item-${i + 1}`,
+          coordinate: itemCoordinates[i],
+        })),
+      );
+
+      startGame();
+    },
+    [
+      buildingsMap,
+      shelterCoordinate,
+      size,
+      setPlayers,
+      setPods,
+      setItems,
+      startGame,
+    ],
+  );
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent): void => {
