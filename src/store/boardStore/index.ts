@@ -49,7 +49,7 @@ const useBoardStore = create<BoardState>((set) => ({
     set({ buildings, buildingsMap });
   },
 
-  shelterCoordinate: { x: 8, y: 0 },
+  shelterCoordinate: { x: 14, y: 14 },
   setShelterCoordinate: ({ coordinate }) => {
     set({ shelterCoordinate: coordinate });
   },

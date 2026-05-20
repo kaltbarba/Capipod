@@ -82,6 +82,14 @@ export type Pod = {
   activeTurnsRemaining: number;
 };
 
+export type PodConfig = {
+  name: string;
+  damage: number;
+  duration: number;
+};
+
+export type ItemConfig = Omit<GameItem, "coordinate" | "id">;
+
 export type PlayerConfig = {
   name: string;
   color: `#${string}`;

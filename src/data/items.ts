@@ -1,103 +1,23 @@
-import type { GameItem } from "../types";
+import type { ItemConfig } from "../types";
 import { EffectType, ItemCategory, Trigger } from "../types";
 
-const ItemsData: GameItem[] = [
-  {
-    id: "potion-1",
-    name: "Health Potion",
-    category: ItemCategory.potion,
-    trigger: Trigger.pickup,
-    effect: { type: EffectType.heal, amount: 1 },
-    coordinate: { x: 0, y: 1 },
-  },
-  {
-    id: "potion-2",
-    name: "Health Potion",
-    category: ItemCategory.potion,
-    trigger: Trigger.pickup,
-    effect: { type: EffectType.heal, amount: 1 },
-    coordinate: { x: 12, y: 4 },
-  },
-  {
-    id: "potion-3",
-    name: "Health Potion",
-    category: ItemCategory.potion,
-    trigger: Trigger.pickup,
-    effect: { type: EffectType.heal, amount: 1 },
-    coordinate: { x: 18, y: 22 },
-  },
-  {
-    id: "potion-4",
-    name: "Health Potion",
-    category: ItemCategory.potion,
-    trigger: Trigger.pickup,
-    effect: { type: EffectType.heal, amount: 1 },
-    coordinate: { x: 25, y: 10 },
-  },
-  {
-    id: "potion-5",
-    name: "Health Potion",
-    category: ItemCategory.potion,
-    trigger: Trigger.pickup,
-    effect: { type: EffectType.heal, amount: 1 },
-    coordinate: { x: 8, y: 27 },
-  },
-  {
-    id: "rock-0",
-    name: "Rock",
-    category: ItemCategory.rock,
-    trigger: Trigger.pickup,
-    effect: { type: EffectType.activatePod, range: 2 },
-    coordinate: { x: 1, y: 0 },
-  },
-  {
-    id: "rock-1",
-    name: "Rock",
-    category: ItemCategory.rock,
-    trigger: Trigger.pickup,
-    effect: { type: EffectType.activatePod, range: 2 },
-    coordinate: { x: 6, y: 14 },
-  },
-  {
-    id: "rock-2",
-    name: "Rock",
-    category: ItemCategory.rock,
-    trigger: Trigger.pickup,
-    effect: { type: EffectType.activatePod, range: 2 },
-    coordinate: { x: 11, y: 9 },
-  },
-  {
-    id: "rock-3",
-    name: "Rock",
-    category: ItemCategory.rock,
-    trigger: Trigger.pickup,
-    effect: { type: EffectType.activatePod, range: 2 },
-    coordinate: { x: 20, y: 5 },
-  },
-  {
-    id: "rock-4",
-    name: "Rock",
-    category: ItemCategory.rock,
-    trigger: Trigger.pickup,
-    effect: { type: EffectType.activatePod, range: 2 },
-    coordinate: { x: 24, y: 16 },
-  },
-  {
-    id: "rock-5",
-    name: "Rock",
-    category: ItemCategory.rock,
-    trigger: Trigger.pickup,
-    effect: { type: EffectType.activatePod, range: 2 },
-    coordinate: { x: 17, y: 28 },
-  },
-  {
-    id: "holo-0",
-    name: "Holo Card",
-    category: ItemCategory.holo,
-    trigger: Trigger.pickup,
-    effect: { type: EffectType.revealPods },
-    coordinate: { x: 3, y: 0 },
-  },
-];
+export const potionItem: ItemConfig = {
+  name: "Health Potion",
+  category: ItemCategory.potion,
+  trigger: Trigger.pickup,
+  effect: { type: EffectType.heal, amount: 1 },
+};
 
-export default ItemsData;
+export const rockItem: ItemConfig = {
+  name: "Rock",
+  category: ItemCategory.rock,
+  trigger: Trigger.pickup,
+  effect: { type: EffectType.activatePod, range: 2 },
+};
+
+export const holoItem: ItemConfig = {
+  name: "Holo Card",
+  category: ItemCategory.holo,
+  trigger: Trigger.pickup,
+  effect: { type: EffectType.revealPods },
+};

@@ -112,10 +112,22 @@ export default function Board({
               : ""
             : "";
 
+          const internalBorder = building
+            ? {
+                borderTopColor: buildingsMap.get(`${x},${y - 1}`) === building ? "transparent" : undefined,
+                borderBottomColor: buildingsMap.get(`${x},${y + 1}`) === building ? "transparent" : undefined,
+                borderLeftColor: buildingsMap.get(`${x - 1},${y}`) === building ? "transparent" : undefined,
+                borderRightColor: buildingsMap.get(`${x + 1},${y}`) === building ? "transparent" : undefined,
+              }
+            : {};
+
           return (
             <div
               key={`${x},${y}`}
-              style={{ backgroundColor: player && player.healthPoints > 0 ? player.color : undefined }}
+              style={{
+                backgroundColor: player && player.healthPoints > 0 ? player.color : undefined,
+                ...internalBorder,
+              }}
               className={[
                 "min-w-0 min-h-0 flex justify-center items-center board-cell relative",
                 building ? "building" : "",

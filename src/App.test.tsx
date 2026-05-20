@@ -13,12 +13,10 @@ describe("<App />", () => {
     expect(screen.getByText("+ Add Player")).toBeInTheDocument();
   });
 
-  it("initializes board data on mount", () => {
+  it("initializes buildings data on mount", () => {
     render(<App />);
 
-    expect(useBoardStore.getState().podsMap.size).toBeGreaterThan(0);
     expect(useBoardStore.getState().buildingsMap.size).toBeGreaterThan(0);
-    expect(useBoardStore.getState().itemsMap.size).toBeGreaterThan(0);
   });
 
   it("moves current player down on ArrowDown", () => {
@@ -47,7 +45,9 @@ describe("<App />", () => {
     useGameStore.setState({ gameStarted: true, stage: TurnStage.moving });
     usePlayersStore
       .getState()
-      .setPlayers([{ ...player, coordinate: { x: 0, y: 1 }, stepsRemaining: 3 }]);
+      .setPlayers([
+        { ...player, coordinate: { x: 0, y: 1 }, stepsRemaining: 3 },
+      ]);
 
     render(<App />);
 
@@ -60,7 +60,9 @@ describe("<App />", () => {
     useGameStore.setState({ gameStarted: true, stage: TurnStage.moving });
     usePlayersStore
       .getState()
-      .setPlayers([{ ...player, coordinate: { x: 1, y: 0 }, stepsRemaining: 3 }]);
+      .setPlayers([
+        { ...player, coordinate: { x: 1, y: 0 }, stepsRemaining: 3 },
+      ]);
 
     render(<App />);
 
@@ -87,5 +89,24 @@ describe("<App />", () => {
     expect(
       screen.queryByText(/reached the shelter and won the game/),
     ).not.toBeInTheDocument();
+  });
+
+  it("places pods and items on game start", () => {
+    render(<App />);
+
+    const addPlayer = (name: string) => {
+      fireEvent.click(screen.getByText("+ Add Player"));
+      fireEvent.change(screen.getByLabelText("Name"), {
+        target: { value: name },
+      });
+      fireEvent.click(screen.getByText("Confirm"));
+    };
+
+    addPlayer("Kenny");
+    addPlayer("Andres");
+    fireEvent.click(screen.getByText("Start Game"));
+
+    expect(useBoardStore.getState().podsMap.size).toBeGreaterThan(0);
+    expect(useBoardStore.getState().itemsMap.size).toBeGreaterThan(0);
   });
 });
