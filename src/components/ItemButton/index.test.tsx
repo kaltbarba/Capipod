@@ -1,14 +1,17 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { screen, fireEvent } from "@testing-library/react";
 import ItemButton from ".";
 import PotionIcon from "../../assets/potion.svg?react";
+import { renderWithProviders } from "@test";
 
 describe("<ItemButton />", () => {
   it("renders empty when quantity is 0", () => {
-    render(
+    renderWithProviders(
       <ItemButton
         quantity={0}
         disabled={false}
+        label="Test item"
+        description="This is a test item"
         onClick={() => {}}
         iconComponent={PotionIcon}
       />,
@@ -17,10 +20,12 @@ describe("<ItemButton />", () => {
   });
 
   it("renders icon and quantity when quantity is greater than 0", () => {
-    render(
+    renderWithProviders(
       <ItemButton
         quantity={3}
         disabled={false}
+        label="Test item"
+        description="This is a test item"
         onClick={() => {}}
         iconComponent={PotionIcon}
       />,
@@ -30,11 +35,13 @@ describe("<ItemButton />", () => {
 
   it("calls onClick when clicked and not disabled", () => {
     const onClick = vi.fn();
-    render(
+    renderWithProviders(
       <ItemButton
         quantity={1}
         disabled={false}
         onClick={onClick}
+        label="Test item"
+        description="This is a test item"
         iconComponent={PotionIcon}
       />,
     );
@@ -44,11 +51,13 @@ describe("<ItemButton />", () => {
 
   it("onClick is not called  when disabled", () => {
     const onClick = vi.fn();
-    render(
+    renderWithProviders(
       <ItemButton
         quantity={1}
         disabled={true}
         onClick={onClick}
+        label="Test item"
+        description="This is a test item"
         iconComponent={PotionIcon}
       />,
     );

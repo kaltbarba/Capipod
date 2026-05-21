@@ -4,6 +4,7 @@ html, body, #root {
   height: 100%;
 }
 
+
 @theme {
   --color-background: rgb(2 12 27);
   --color-surface: rgb(5 20 42);

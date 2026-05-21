@@ -8,50 +8,52 @@ export default function TurnSection() {
   const { currentPlayerIndex, stage } = useGameStore();
   const { players, rollDieForPlayer, finishPlayerTurn } = usePlayersStore();
 
+  const currentPlayer = players[currentPlayerIndex];
+
   return (
-    <section className="border-2 border-border bg-surface flex flex-col items-center p-6 gap-4">
-      <h2 className="text-content font-medium text-lg text-left w-full">
-        {players[currentPlayerIndex]?.name}'s turn -{" "}
-        {players[currentPlayerIndex]?.die
-          ? `${players[currentPlayerIndex]?.stepsRemaining} steps remainig`
-          : "CLICK ON DIE!"}
+    <section
+      className="border-2 bg-surface flex flex-col justify-center items-center p-8"
+      style={{ borderColor: currentPlayer?.color }}
+    >
+      <h2
+        className="font-bold text-xl text-left w-full mb-1"
+        style={{ color: currentPlayer?.color }}
+      >
+        {currentPlayer?.name}
       </h2>
+      <p className="text-content/60 text-sm text-left w-full mb-4">
+        {currentPlayer?.die
+          ? `${currentPlayer?.stepsRemaining} steps remaining`
+          : "Roll the die to start your turn"}
+      </p>
 
       <button
         className={[
-          "rounded",
-          players[currentPlayerIndex]?.die ||
-          players[currentPlayerIndex]?.stepsRemaining
+          "rounded mb-4",
+          currentPlayer?.die || currentPlayer?.stepsRemaining
             ? "disabled:opacity-30 disabled:cursor-not-allowed"
             : "cursor-pointer",
         ].join(" ")}
         disabled={
           stage === TurnStage.end ||
-          !!(
-            players[currentPlayerIndex]?.die ||
-            players[currentPlayerIndex]?.stepsRemaining
-          )
+          !!(currentPlayer?.die || currentPlayer?.stepsRemaining)
         }
         onClick={() =>
-          !players[currentPlayerIndex]?.stepsRemaining &&
-          rollDieForPlayer(players[currentPlayerIndex])
+          !currentPlayer?.stepsRemaining && rollDieForPlayer(currentPlayer)
         }
       >
         <DieIcon
-          className={[
-            "w-30",
-            players[currentPlayerIndex]?.die ? "opacity-70" : "",
-          ].join(" ")}
+          className={["w-30", currentPlayer?.die ? "opacity-70" : ""].join(" ")}
         />
       </button>
 
       <Button
         className="w-full"
-        onClick={() => finishPlayerTurn(players[currentPlayerIndex])}
+        onClick={() => finishPlayerTurn(currentPlayer)}
         disabled={
           stage === TurnStage.end ||
-          !players[currentPlayerIndex]?.die ||
-          !!players[currentPlayerIndex]?.stepsRemaining
+          !currentPlayer?.die ||
+          !!currentPlayer?.stepsRemaining
         }
       >
         Finish turn
