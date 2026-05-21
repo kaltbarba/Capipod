@@ -2,6 +2,7 @@ import { useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import Button from "@components/Button";
 import type { PlayerConfig } from "@types";
+import { getMessage, messages } from "@/messages";
 
 export default function PlayerSetupDialog({
   isOpen,
@@ -12,7 +13,7 @@ export default function PlayerSetupDialog({
 }: {
   isOpen?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
-  title: string;
+  title: React.ReactNode;
   colors: `#${string}`[];
   onSubmit: (config: PlayerConfig) => void;
 }) {
@@ -40,13 +41,13 @@ export default function PlayerSetupDialog({
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div className="flex flex-col gap-1">
               <label htmlFor="player-name" className="text-content text-sm">
-                Name
+                {getMessage("playerNameLabel")}
               </label>
               <input
                 id="player-name"
                 type="text"
                 maxLength={16}
-                placeholder="Enter your name"
+                placeholder={messages.playerNamePlaceholder as string}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="bg-background border border-border rounded px-3 py-2 text-content placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-gray-500"
@@ -54,7 +55,7 @@ export default function PlayerSetupDialog({
             </div>
 
             <fieldset className="flex flex-col gap-2">
-              <legend className="text-content text-sm mb-2">Color</legend>
+              <legend className="text-content text-sm mb-2">{getMessage("playerColorLabel")}</legend>
               <div className="flex flex-wrap gap-2">
                 {colors.map((c) => (
                   <label
@@ -81,7 +82,7 @@ export default function PlayerSetupDialog({
             </fieldset>
 
             <Button type="submit" disabled={!name.trim()} className="w-full">
-              Confirm
+              {getMessage("confirm")}
             </Button>
           </form>
         </Dialog.Content>

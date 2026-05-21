@@ -36,6 +36,8 @@
 
       "@store": ["./src/store"],
       "@store/*": ["./src/store/*"],
+
+      "@/*": ["./src/*"],
     },
   },
   "include": ["src"]

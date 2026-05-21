@@ -1,5 +1,14 @@
-import type { FC, SVGProps } from "react";
+import type { FC, ReactNode, SVGProps } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
+
+type ItemButtonProps = {
+  quantity: number;
+  disabled: boolean;
+  onClick: () => void;
+  iconComponent: FC<SVGProps<SVGSVGElement>>;
+  label: ReactNode;
+  description: ReactNode;
+};
 
 export default function ItemButton({
   quantity,
@@ -8,14 +17,7 @@ export default function ItemButton({
   iconComponent,
   label,
   description,
-}: {
-  quantity: number;
-  disabled: boolean;
-  onClick: () => void;
-  iconComponent: FC<SVGProps<SVGSVGElement>>;
-  label: string;
-  description: string;
-}) {
+}: ItemButtonProps) {
   const Icon = iconComponent;
   return (
     <Tooltip.Root>

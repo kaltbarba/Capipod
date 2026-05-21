@@ -1,0 +1,80 @@
+import { type ReactNode } from "react";
+
+type MessageValue =
+  | ReactNode
+  | ((args: Record<string, ReactNode>) => ReactNode);
+
+export const messages = {
+  appName: "CapiPOD",
+
+  addPlayer: "+ Add Player",
+  removePlayer: "Remove",
+  startGame: "Start Game",
+  playerSetup: ({ number }: Record<string, ReactNode>) =>
+    `Player ${number} Setup`,
+
+  howToPlay: "How to Play",
+  rulesButton: "?",
+
+  objective: "Objective",
+  objectiveDescription: "Be the first to reach the shelter to win.",
+
+  movement: "Movement",
+  movementDescription:
+    "Roll the die at the start of your turn to get your step count.",
+  arrowsDescription: "Use arrow keys to move one cell at a time.",
+
+  health: "Health",
+  healthDescription:
+    "Each player starts with 5 HP. Reaching 0 eliminates you from the game.",
+
+  pods: "Pods",
+  podsDescription: ({
+    damageIcon,
+    durationIcon,
+  }: Record<string, ReactNode>) => (
+    <>
+      Active pods deal {damageIcon} damage each turn they remain active for{" "}
+      {durationIcon} turns.
+    </>
+  ),
+
+  items: "Items",
+  potionItem: "Health Potion",
+  potionItemDescription: "Heals 1 HP",
+  rockItem: "Rock",
+  rockItemDescription: "Activates a pod within range (2 cells)",
+  holoItem: "Holo Card",
+  holoItemDescription: "Reveals all pods on the board",
+
+  playerNameLabel: "Name",
+  playerNamePlaceholder: "Enter your name",
+  playerColorLabel: "Color",
+  confirm: "Confirm",
+
+  gameLog: "Game Log",
+  noMessages: "No messages",
+
+  stepsRemaining: ({ steps }: Record<string, ReactNode>) =>
+    `${steps} steps remaining`,
+  rollDie: "Roll the die to start your turn",
+  finishTurn: "Finish turn",
+} satisfies Record<string, MessageValue>;
+
+export function getMessage(
+  key: keyof typeof messages,
+  args?: Record<string, ReactNode>,
+): string | ReactNode {
+  const message = messages[key];
+  if (typeof message === "function") {
+    return message(args || {});
+  }
+
+  return message;
+}
+
+export function getMessageString(
+  ...args: Parameters<typeof getMessage>
+): string {
+  return getMessage(...args) as string;
+}

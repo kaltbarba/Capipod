@@ -2,13 +2,14 @@ import PlayerCard from "../PlayerCard";
 import RulesDialog from "../RulesDialog";
 
 import { usePlayersStore } from "@store";
+import { getMessage } from "@/messages";
 
 export default function Header() {
   const { players } = usePlayersStore();
 
   return (
     <header className="h-30 flex flex-row items-center gap-6 px-6 bg-surface border-b-2 border-border overflow-visible">
-      <h1 className="font-bold text-2xl text-content shrink-0">CapiPOD</h1>
+      <h1 className="font-bold text-2xl text-content shrink-0">{getMessage("appName")}</h1>
       <div
         style={{ gridTemplateColumns: `repeat(${players.length}, auto)` }}
         className="grid gap-x-4 h-full items-center overflow-visible"

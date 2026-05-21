@@ -11,6 +11,7 @@ import PortratIcon from "../../assets/portrait.svg?react";
 import ItemButton from "@components/ItemButton";
 
 import { usePlayersStore, useGameStore } from "@store";
+import { getMessage } from "@/messages";
 
 export default function PlayerCard({ player }: { player: Player }) {
   const { consumeItem, setSelectedItem, players } = usePlayersStore();
@@ -75,8 +76,8 @@ export default function PlayerCard({ player }: { player: Player }) {
           quantity={potionItems.length}
           iconComponent={PotionIcon}
           disabled={Boolean(stage === TurnStage.end || !isPlayerTurn)}
-          label="Health Potion"
-          description="Heals 1 HP"
+          label={getMessage("potionItem")}
+          description={getMessage("potionItemDescription")}
           onClick={() =>
             potionItems.length &&
             consumeItem({ item: potionItems[potionItems.length - 1], player })
@@ -87,8 +88,8 @@ export default function PlayerCard({ player }: { player: Player }) {
           quantity={rockItems.length}
           iconComponent={RockIcon}
           disabled={Boolean(stage === TurnStage.end || !isPlayerTurn)}
-          label="Rock"
-          description="Activates a pod within range (2 cells)"
+          label={getMessage("rockItem")}
+          description={getMessage("rockItemDescription")}
           onClick={() =>
             rockItems.length && setSelectedItem(rockItems[rockItems.length - 1])
           }
@@ -98,8 +99,8 @@ export default function PlayerCard({ player }: { player: Player }) {
           quantity={holoItems.length}
           iconComponent={HoloIcon}
           disabled={Boolean(stage === TurnStage.end || !isPlayerTurn)}
-          label="Holo Card"
-          description="Reveals all pods on the board"
+          label={getMessage("holoItem")}
+          description={getMessage("holoItemDescription")}
           onClick={() =>
             holoItems.length &&
             consumeItem({ item: holoItems[holoItems.length - 1], player })

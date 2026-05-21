@@ -1,10 +1,11 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import LobbyScreen from ".";
+import { getMessageString } from "@/messages";
 
 function addPlayer(name: string) {
-  fireEvent.click(screen.getByText("+ Add Player"));
-  fireEvent.change(screen.getByLabelText("Name"), { target: { value: name } });
+  fireEvent.click(screen.getByText(getMessageString("addPlayer")));
+  fireEvent.change(screen.getByLabelText(getMessageString("playerNameLabel")), { target: { value: name } });
   fireEvent.click(screen.getByRole("button", { name: /confirm/i }));
 }
 
@@ -12,7 +13,7 @@ describe("<LobbyScreen />", () => {
   it("renders title", () => {
     render(<LobbyScreen onStart={vi.fn()} />);
 
-    expect(screen.getByText("CapiPOD")).toBeInTheDocument();
+    expect(screen.getByText(getMessageString("appName"))).toBeInTheDocument();
   });
 
   it("start game button is disabled with fewer than 2 players", () => {
@@ -24,9 +25,9 @@ describe("<LobbyScreen />", () => {
   it("add player button opens the setup dialog", () => {
     render(<LobbyScreen onStart={vi.fn()} />);
 
-    fireEvent.click(screen.getByText("+ Add Player"));
+    fireEvent.click(screen.getByText(getMessageString("addPlayer")));
 
-    expect(screen.getByText("Player 1 Setup")).toBeInTheDocument();
+    expect(screen.getByText(getMessageString("playerSetup", { number: 1 }))).toBeInTheDocument();
   });
 
   it("added player appears in the list", () => {
@@ -56,7 +57,7 @@ describe("<LobbyScreen />", () => {
     addPlayer("Player 3");
     addPlayer("Player 4");
 
-    expect(screen.queryByText("+ Add Player")).not.toBeInTheDocument();
+    expect(screen.queryByText(getMessageString("addPlayer"))).not.toBeInTheDocument();
   });
 
   it("removes a player when remove button is clicked", () => {
