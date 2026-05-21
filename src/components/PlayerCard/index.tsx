@@ -1,36 +1,34 @@
 import { useMemo } from "react";
 
 import type { Player } from "@types";
-import { ItemCategory } from "@types";
+import { ItemCategory, TurnStage } from "@types";
 
 import HeartIcon from "../../assets/heart.svg?react";
 import PotionIcon from "../../assets/potion.svg?react";
 import RockIcon from "../../assets/rock.svg?react";
 import HoloIcon from "../../assets/holo.svg?react";
 import PortratIcon from "../../assets/portrait.svg?react";
-import ItemButton from "../ItemButton";
+import ItemButton from "@components/ItemButton";
 
 import { usePlayersStore, useGameStore } from "@store";
+import "./index.scss";
 
 export default function PlayerCard({ player }: { player: Player }) {
   const { consumeItem, setSelectedItem, players } = usePlayersStore();
-  const { currentPlayerIndex, winner } = useGameStore();
+  const { currentPlayerIndex, stage } = useGameStore();
 
   const potionItems = useMemo(
-    () =>
-      player.inventory.filter((item) => item.category === ItemCategory.potion),
+    () => player.inventory.filter((item) => item.category === ItemCategory.potion),
     [player.inventory],
   );
 
   const rockItems = useMemo(
-    () =>
-      player.inventory.filter((item) => item.category === ItemCategory.rock),
+    () => player.inventory.filter((item) => item.category === ItemCategory.rock),
     [player.inventory],
   );
 
   const holoItems = useMemo(
-    () =>
-      player.inventory.filter((item) => item.category === ItemCategory.holo),
+    () => player.inventory.filter((item) => item.category === ItemCategory.holo),
     [player.inventory],
   );
 
@@ -70,11 +68,11 @@ export default function PlayerCard({ player }: { player: Player }) {
         </div>
       </div>
 
-      <div className="flex flex-row">
+      <div className="grid grid-cols-3 gap-4">
         <ItemButton
           quantity={potionItems.length}
           iconComponent={PotionIcon}
-          disabled={Boolean(winner || !isPlayerTurn)}
+          disabled={Boolean(stage === TurnStage.end || !isPlayerTurn)}
           label="Health Potion"
           description="Heals 1 HP"
           onClick={() =>
@@ -86,7 +84,7 @@ export default function PlayerCard({ player }: { player: Player }) {
         <ItemButton
           quantity={rockItems.length}
           iconComponent={RockIcon}
-          disabled={Boolean(winner || !isPlayerTurn)}
+          disabled={Boolean(stage === TurnStage.end || !isPlayerTurn)}
           label="Rock"
           description="Activates a pod within range (2 cells)"
           onClick={() =>
@@ -97,7 +95,7 @@ export default function PlayerCard({ player }: { player: Player }) {
         <ItemButton
           quantity={holoItems.length}
           iconComponent={HoloIcon}
-          disabled={Boolean(winner || !isPlayerTurn)}
+          disabled={Boolean(stage === TurnStage.end || !isPlayerTurn)}
           label="Holo Card"
           description="Reveals all pods on the board"
           onClick={() =>
@@ -105,8 +103,6 @@ export default function PlayerCard({ player }: { player: Player }) {
             consumeItem({ item: holoItems[holoItems.length - 1], player })
           }
         />
-
-        <button className="w-14 h-8 border border-border bg-secondary-800 mr-2 flex justify-center items-center relative cursor-pointer"></button>
       </div>
     </div>
   );

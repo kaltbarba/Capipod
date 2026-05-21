@@ -142,6 +142,13 @@ function handlePodInteraction({
   return updatedPlayer;
 }
 
+function handleAllPlayersEliminated(players: Player[]): boolean {
+  if (!players.every((p) => p.healthPoints <= 0)) return false;
+  logStore.getState().addLog(logEntry.allPlayersEliminated());
+  gameStore.getState().finish({});
+  return true;
+}
+
 function handleItemPickup({
   player,
   item,
@@ -281,6 +288,8 @@ const usePlayersStore = create<PlayerState>((set, get) => ({
     }
 
     get().setPlayers(replacePlayer({ players: get().players, updatedPlayer }));
+
+    if (handleAllPlayersEliminated(get().players)) return;
 
     if (nextCoordinateKey === getCoordinateKey(boardState.shelterCoordinate)) {
       gameState.finish({ winner: player });

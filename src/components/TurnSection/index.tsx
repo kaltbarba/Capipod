@@ -1,73 +1,63 @@
 import DieIcon from "../../assets/die.svg?react";
 
+import { TurnStage } from "@types";
 import { usePlayersStore, useGameStore } from "@store";
+import Button from "@components/Button";
 
 export default function TurnSection() {
-  const { currentPlayerIndex, winner } = useGameStore();
+  const { currentPlayerIndex, stage } = useGameStore();
   const { players, rollDieForPlayer, finishPlayerTurn } = usePlayersStore();
+
+  const currentPlayer = players[currentPlayerIndex];
 
   return (
     <section
       className="border-2 bg-surface flex flex-col justify-center items-center p-8"
-      style={{ borderColor: players[currentPlayerIndex]?.color }}
+      style={{ borderColor: currentPlayer?.color }}
     >
       <h2
         className="font-bold text-xl text-left w-full mb-1"
-        style={{ color: players[currentPlayerIndex]?.color }}
+        style={{ color: currentPlayer?.color }}
       >
-        {players[currentPlayerIndex]?.name}
+        {currentPlayer?.name}
       </h2>
       <p className="text-content/60 text-sm text-left w-full mb-4">
-        {players[currentPlayerIndex]?.die
-          ? `${players[currentPlayerIndex]?.stepsRemaining} steps remaining`
+        {currentPlayer?.die
+          ? `${currentPlayer?.stepsRemaining} steps remaining`
           : "Roll the die to start your turn"}
       </p>
 
       <button
         className={[
-          "text-xl rounded mb-4",
-          players[currentPlayerIndex]?.die ||
-          players[currentPlayerIndex]?.stepsRemaining
+          "rounded mb-4",
+          currentPlayer?.die || currentPlayer?.stepsRemaining
             ? "disabled:opacity-30 disabled:cursor-not-allowed"
-            : "cursor-pointer ",
+            : "cursor-pointer",
         ].join(" ")}
         disabled={
-          !!winner ||
-          !!(
-            players[currentPlayerIndex]?.die ||
-            players[currentPlayerIndex]?.stepsRemaining
-          )
+          stage === TurnStage.end ||
+          !!(currentPlayer?.die || currentPlayer?.stepsRemaining)
         }
         onClick={() =>
-          !players[currentPlayerIndex]?.stepsRemaining &&
-          rollDieForPlayer(players[currentPlayerIndex])
+          !currentPlayer?.stepsRemaining && rollDieForPlayer(currentPlayer)
         }
       >
         <DieIcon
-          className={[
-            "w-30",
-            players[currentPlayerIndex]?.die ? "opacity-70" : "",
-          ].join(" ")}
+          className={["w-30", currentPlayer?.die ? "opacity-70" : ""].join(" ")}
         />
       </button>
 
-      <button
-        className={[
-          "text-xl bg-button-danger font-semibold border-border px-8 py-4 rounded cursor-pointer w-full",
-          !players[currentPlayerIndex]?.die ||
-          !!players[currentPlayerIndex]?.stepsRemaining
-            ? "disabled:opacity-30 disabled:cursor-not-allowed"
-            : "cursor-pointer ",
-        ].join(" ")}
-        onClick={() => finishPlayerTurn(players[currentPlayerIndex])}
+      <Button
+        className="w-full"
+        onClick={() => finishPlayerTurn(currentPlayer)}
         disabled={
-          !!winner ||
-          !players[currentPlayerIndex]?.die ||
-          !!players[currentPlayerIndex]?.stepsRemaining
+          stage === TurnStage.end ||
+          !currentPlayer?.die ||
+          !!currentPlayer?.stepsRemaining
         }
       >
         Finish turn
-      </button>
+      </Button>
     </section>
   );
 }

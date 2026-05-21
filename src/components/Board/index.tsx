@@ -163,6 +163,7 @@ export default function Board({
           const podTooltipVisible =
             pod && (pod.state !== PodState.idle || podsRevealed);
 
+
           return (
             <div
               key={`${x},${y}`}
@@ -174,6 +175,7 @@ export default function Board({
               className={[
                 "min-w-0 min-h-0 flex justify-center items-center board-cell relative",
                 building ? "building" : "",
+                currentPlayerKey === getCoordinateKey({ x, y }) ? "current-player" : "",
                 podClass,
                 selectedItem?.category === ItemCategory.rock &&
                 isSelectedItemThrowableAt.has(getCoordinateKey({ x, y })) &&
