@@ -1,7 +1,7 @@
 import { useState } from "react";
 import PlayerSetupDialog from "../PlayerSetupDialog";
 import RulesDialog from "../RulesDialog";
-import type { PlayerConfig } from "../../types";
+import type { PlayerConfig } from "@types";
 
 const MAX_PLAYERS = 4;
 const COLORS: `#${string}`[] = [

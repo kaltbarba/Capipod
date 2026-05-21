@@ -1,6 +1,6 @@
 import DieIcon from "../../assets/die.svg?react";
 
-import { usePlayersStore, useGameStore } from "../../store";
+import { usePlayersStore, useGameStore } from "@store";
 
 export default function TurnSection() {
   const { currentPlayerIndex, winner } = useGameStore();

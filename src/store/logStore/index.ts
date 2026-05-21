@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-import type { LogEntry } from "../../types";
+import type { LogEntry } from "@types";
 
 interface LogState {
   logs: LogEntry[];

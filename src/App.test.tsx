@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import App from "./App";
-import { usePlayersStore, useBoardStore, useGameStore } from "./store";
-import { player } from "./test/fixtures";
-import { TurnStage } from "./types";
+import { usePlayersStore, useBoardStore, useGameStore } from "@store";
+import { player } from "@fixtures";
+import { TurnStage } from "@types";
 
 describe("<App />", () => {
   it("renders lobby on initial load", () => {

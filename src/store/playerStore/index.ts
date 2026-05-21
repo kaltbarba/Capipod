@@ -4,7 +4,7 @@ import logStore from "../logStore";
 import boardStore from "../boardStore";
 import gameStore from "../gameStore";
 
-import { getCoordinateKey, getNextCoordinate, logEntry } from "../../utils";
+import { getCoordinateKey, getNextCoordinate, logEntry } from "@utils";
 
 import {
   Direction,
@@ -19,7 +19,7 @@ import {
   type EffectHandler,
   type EffectContext,
   type EffectResult,
-} from "../../types";
+} from "@types";
 
 type ConsumeItemParams = {
   player: Player;

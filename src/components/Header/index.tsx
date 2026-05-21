@@ -1,7 +1,7 @@
 import PlayerCard from "../PlayerCard";
 import RulesDialog from "../RulesDialog";
 
-import { usePlayersStore } from "../../store";
+import { usePlayersStore } from "@store";
 
 export default function Header() {
   const { players } = usePlayersStore();

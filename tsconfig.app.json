@@ -20,7 +20,22 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+    
+
+    "paths": {
+      "@components/*": ["./src/components/*"],
+      "@fixtures": ["./src/test/fixtures"],
+
+      "@utils": ["./src/utils"],
+      "@utils/*": ["./src/utils/*"],
+
+      "@types": ["./src/types"],
+      "@types/*": ["./src/types/*"],
+
+      "@store": ["./src/store"],
+      "@store/*": ["./src/store/*"],
+    },
   },
   "include": ["src"]
 }

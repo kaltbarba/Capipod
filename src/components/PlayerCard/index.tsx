@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
-import type { Player } from "../../types";
-import { ItemCategory } from "../../types";
+import type { Player } from "@types";
+import { ItemCategory } from "@types";
 
 import HeartIcon from "../../assets/heart.svg?react";
 import PotionIcon from "../../assets/potion.svg?react";
@@ -10,7 +10,7 @@ import HoloIcon from "../../assets/holo.svg?react";
 import PortratIcon from "../../assets/portrait.svg?react";
 import ItemButton from "../ItemButton";
 
-import { usePlayersStore, useGameStore } from "../../store";
+import { usePlayersStore, useGameStore } from "@store";
 
 export default function PlayerCard({ player }: { player: Player }) {
   const { consumeItem, setSelectedItem, players } = usePlayersStore();

@@ -1,4 +1,4 @@
-import type { Coordinate, CoordinateKey } from "../../types";
+import type { Coordinate, CoordinateKey } from "@types";
 
 function getBorderCoordinates(boardSize: number): Coordinate[] {
   const coordiantes: Coordinate[] = [];

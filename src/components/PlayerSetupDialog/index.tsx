@@ -1,6 +1,6 @@
 import { useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import type { PlayerConfig } from "../../types";
+import type { PlayerConfig } from "@types";
 
 export default function PlayerSetupDialog({
   isOpen,
