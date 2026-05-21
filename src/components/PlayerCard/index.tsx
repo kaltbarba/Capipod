@@ -11,24 +11,26 @@ import PortratIcon from "../../assets/portrait.svg?react";
 import ItemButton from "@components/ItemButton";
 
 import { usePlayersStore, useGameStore } from "@store";
-import "./index.scss";
 
 export default function PlayerCard({ player }: { player: Player }) {
   const { consumeItem, setSelectedItem, players } = usePlayersStore();
   const { currentPlayerIndex, stage } = useGameStore();
 
   const potionItems = useMemo(
-    () => player.inventory.filter((item) => item.category === ItemCategory.potion),
+    () =>
+      player.inventory.filter((item) => item.category === ItemCategory.potion),
     [player.inventory],
   );
 
   const rockItems = useMemo(
-    () => player.inventory.filter((item) => item.category === ItemCategory.rock),
+    () =>
+      player.inventory.filter((item) => item.category === ItemCategory.rock),
     [player.inventory],
   );
 
   const holoItems = useMemo(
-    () => player.inventory.filter((item) => item.category === ItemCategory.holo),
+    () =>
+      player.inventory.filter((item) => item.category === ItemCategory.holo),
     [player.inventory],
   );
 

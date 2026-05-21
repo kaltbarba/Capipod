@@ -5,11 +5,14 @@ import { usePlayersStore } from "../../store";
 import { player } from "../../test/fixtures";
 
 describe("<TurnSection />", () => {
-  it("Shows click on die when player hasnt rolled", () => {
+  it("Shows roll die message when player has not rolled yet", () => {
     usePlayersStore.getState().setPlayers([player]);
+
     render(<TurnSection />);
+
+    expect(screen.getByText(`${player.name}`)).toBeInTheDocument();
     expect(
-      screen.getByText(`${player.name}'s turn - CLICK ON DIE!`),
+      screen.getByText(`Roll the die to start your turn`),
     ).toBeInTheDocument();
   });
 
@@ -22,7 +25,7 @@ describe("<TurnSection />", () => {
     fireEvent.click(screen.getAllByRole("button")[0]);
     expect(
       screen.getByText(
-        `${player.name}'s turn - ${usePlayersStore.getState().players[0].stepsRemaining} steps remainig`,
+        `${usePlayersStore.getState().players[0].stepsRemaining} steps remaining`,
       ),
     ).toBeInTheDocument();
     expect(screen.getAllByRole("button")[0]).toBeDisabled();

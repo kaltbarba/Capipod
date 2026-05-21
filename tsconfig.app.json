@@ -26,6 +26,7 @@
     "paths": {
       "@components/*": ["./src/components/*"],
       "@fixtures": ["./src/test/fixtures"],
+      "@test": ["./src/test"],
 
       "@utils": ["./src/utils"],
       "@utils/*": ["./src/utils/*"],

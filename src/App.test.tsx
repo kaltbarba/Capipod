@@ -4,6 +4,7 @@ import App from "./App";
 import { usePlayersStore, useBoardStore, useGameStore } from "@store";
 import { player } from "@fixtures";
 import { TurnStage } from "@types";
+import { renderWithProviders } from "@test";
 
 describe("<App />", () => {
   it("renders lobby on initial load", () => {
@@ -23,7 +24,7 @@ describe("<App />", () => {
     useGameStore.setState({ gameStarted: true, stage: TurnStage.moving });
     usePlayersStore.getState().setPlayers([{ ...player, stepsRemaining: 3 }]);
 
-    render(<App />);
+    renderWithProviders(<App />);
 
     fireEvent.keyDown(window, { key: "ArrowDown" });
 
@@ -34,7 +35,7 @@ describe("<App />", () => {
     useGameStore.setState({ gameStarted: true, stage: TurnStage.moving });
     usePlayersStore.getState().setPlayers([{ ...player, stepsRemaining: 3 }]);
 
-    render(<App />);
+    renderWithProviders(<App />);
 
     fireEvent.keyDown(window, { key: "ArrowRight" });
 
@@ -49,7 +50,7 @@ describe("<App />", () => {
         { ...player, coordinate: { x: 0, y: 1 }, stepsRemaining: 3 },
       ]);
 
-    render(<App />);
+    renderWithProviders(<App />);
 
     fireEvent.keyDown(window, { key: "ArrowUp" });
 
@@ -64,7 +65,7 @@ describe("<App />", () => {
         { ...player, coordinate: { x: 1, y: 0 }, stepsRemaining: 3 },
       ]);
 
-    render(<App />);
+    renderWithProviders(<App />);
 
     fireEvent.keyDown(window, { key: "ArrowLeft" });
 
@@ -72,7 +73,11 @@ describe("<App />", () => {
   });
 
   it("shows winner overlay when there is a winner", () => {
-    useGameStore.setState({ gameStarted: true, stage: TurnStage.end, winner: player });
+    useGameStore.setState({
+      gameStarted: true,
+      stage: TurnStage.end,
+      winner: player,
+    });
 
     render(<App />);
 
@@ -94,14 +99,20 @@ describe("<App />", () => {
 
     render(<App />);
 
-    expect(screen.getByRole("button", { name: /play again/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /play again/i }),
+    ).toBeInTheDocument();
   });
 
   it("clicking Play Again resets stage and winner", () => {
-    useGameStore.setState({ gameStarted: true, stage: TurnStage.end, winner: player });
+    useGameStore.setState({
+      gameStarted: true,
+      stage: TurnStage.end,
+      winner: player,
+    });
     usePlayersStore.setState({ players: [player] });
 
-    render(<App />);
+    renderWithProviders(<App />);
 
     fireEvent.click(screen.getByRole("button", { name: /play again/i }));
 
@@ -120,7 +131,7 @@ describe("<App />", () => {
   });
 
   it("places pods and items on game start", () => {
-    render(<App />);
+    renderWithProviders(<App />);
 
     const addPlayer = (name: string) => {
       fireEvent.click(screen.getByText("+ Add Player"));

@@ -1,12 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import Header from ".";
-import { usePlayersStore } from "../../store";
-import { player } from "../../test/fixtures";
+import { usePlayersStore } from "@store";
+import { player } from "@fixtures";
+import { renderWithProviders } from "@test";
 
 describe("<Header />", () => {
   it("renders no player cards when there are no players", () => {
-    render(<Header />);
+    renderWithProviders(<Header />);
     expect(screen.queryByText(player.name)).not.toBeInTheDocument();
   });
 
@@ -18,7 +19,7 @@ describe("<Header />", () => {
       color: "#FAFAFA" as `#${string}`,
     };
     usePlayersStore.getState().setPlayers([player, secondPlayer]);
-    render(<Header />);
+    renderWithProviders(<Header />);
     expect(screen.getByText(player.name)).toBeInTheDocument();
     expect(screen.getByText(secondPlayer.name)).toBeInTheDocument();
   });

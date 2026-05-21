@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
+import { renderWithProviders } from "@test";
 import Board from ".";
 import { useBoardStore, usePlayersStore, useGameStore } from "../../store";
 import {
@@ -15,7 +16,7 @@ import { PodState } from "../../types";
 const BOARD_SIZE = 7;
 
 function renderBoard() {
-  return render(<Board size={BOARD_SIZE} className="" />);
+  return renderWithProviders(<Board size={BOARD_SIZE} className="" />);
 }
 
 describe("<Board />", () => {
@@ -38,7 +39,9 @@ describe("<Board />", () => {
 
     it("renders shelter icon at shelter coordinate", () => {
       const shelterCoordinate = { x: 4, y: 4 };
-      useBoardStore.getState().setShelterCoordinate({ coordinate: shelterCoordinate });
+      useBoardStore
+        .getState()
+        .setShelterCoordinate({ coordinate: shelterCoordinate });
 
       const { container } = renderBoard();
 
@@ -114,7 +117,8 @@ describe("<Board />", () => {
       const highlighted = container.querySelector(".selection-highlight");
       expect(highlighted).toBeInTheDocument();
 
-      const podCellIndex = podInRange.coordinate.y * BOARD_SIZE + podInRange.coordinate.x;
+      const podCellIndex =
+        podInRange.coordinate.y * BOARD_SIZE + podInRange.coordinate.x;
       const cells = container.querySelectorAll(".board-cell");
       fireEvent.click(cells[podCellIndex]);
       const updatedPod = useBoardStore
