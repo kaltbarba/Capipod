@@ -187,6 +187,19 @@ describe("playerStore", () => {
     expect(gameStore.getState().winner?.id).toBe(player.id);
   });
 
+  it("movePlayer ends game with no winner when all players are eliminated", () => {
+    const dyingPlayer = { ...player, healthPoints: 1, stepsRemaining: 3 };
+    const lethalPod = { ...idlePod, coordinate: { x: 1, y: 0 } };
+    playerStore.getState().setPlayers([dyingPlayer]);
+    boardStore.getState().setPods([lethalPod]);
+    gameStore.setState({ stage: TurnStage.moving });
+
+    playerStore.getState().movePlayer({ player: dyingPlayer, direction: Direction.right });
+
+    expect(gameStore.getState().stage).toBe(TurnStage.end);
+    expect(gameStore.getState().winner).toBeUndefined();
+  });
+
   it("finishPlayerTurn resets player steps and advances to next player", () => {
     const secondPlayer = {
       ...player,

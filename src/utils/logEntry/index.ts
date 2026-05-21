@@ -72,6 +72,10 @@ export function allPodsRevealed(): LogEntry {
   return createLogEntry(`All pods are now visible`);
 }
 
+export function allPlayersEliminated(): LogEntry {
+  return createLogEntry(`All players were eliminated. Game over.`);
+}
+
 export function playerHealed({
   playerName,
   amount,

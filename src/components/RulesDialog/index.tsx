@@ -51,7 +51,7 @@ export default function RulesDialog() {
   return (
     <Dialog.Root open={isOpen} onOpenChange={setIsOpen}>
       <Dialog.Trigger asChild>
-        <button className="w-8 h-8 rounded-full border border-border text-gray-400 hover:text-content hover:border-content transition-colors text-sm font-bold cursor-pointer">
+        <button className="w-8 h-8 rounded-full border border-content text-gray-400 hover:text-content transition-colors text-sm font-bold cursor-pointer">
           ?
         </button>
       </Dialog.Trigger>

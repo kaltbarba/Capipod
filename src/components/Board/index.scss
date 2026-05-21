@@ -6,15 +6,15 @@
 
 .board-container {
   .board-cell {
-    background-color: #1a1a2e;
-    border: 1px solid #2a2a3e;
+    background-color: rgb(3 8 20);
+    border: 1px solid rgba(35 100 180 / 0.3);
 
-   &.idle, &.active {
-    animation: pulse 1.5s ease-in-out infinite;
-    
-   }
+    &.idle, &.active {
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
     &.idle {
-      background-color: rgb(255, 0, 0);
+      background-color: rgb(255 0 0);
     }
 
     &.active {
@@ -27,8 +27,9 @@
     }
 
     &.building {
-      background-color: #4a5568;
-      border: 1px solid #63b3ed;
+      background-color: rgb(8 38 78);
+      border: 1px solid rgb(30 150 225);
+      box-shadow: inset 0 0 8px rgba(30 150 225 / 0.25);
     }
 
     &.selection-highlight {

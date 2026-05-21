@@ -14,7 +14,8 @@ interface GameState {
   nextPlayer: (index: number) => void; // [REFACTOR]: TO BE MOVED(?)
   stage: TurnStage;
   setStage: (stage: TurnStage) => void;
-  finish: ({ winner }: { winner: Player }) => void;
+  finish: ({ winner }: { winner?: Player }) => void;
+  reset: () => void;
   podsRevealed: boolean;
   revealPods: () => void;
   winner?: Player;
@@ -35,6 +36,13 @@ const useGameStore = create<GameState>((set) => ({
     set({ podsRevealed: true, winner });
     boardStore.getState().disableAllPods();
   },
+  reset: () =>
+    set({
+      stage: TurnStage.start,
+      winner: undefined,
+      podsRevealed: false,
+      currentPlayerIndex: 0,
+    }),
   podsRevealed: false,
   winner: undefined,
   revealPods() {

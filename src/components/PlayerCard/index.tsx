@@ -8,13 +8,14 @@ import PotionIcon from "../../assets/potion.svg?react";
 import RockIcon from "../../assets/rock.svg?react";
 import HoloIcon from "../../assets/holo.svg?react";
 import PortratIcon from "../../assets/portrait.svg?react";
-import ItemButton from "../ItemButton";
+import ItemButton from "@components/ItemButton";
 
+import { TurnStage } from "@types";
 import { usePlayersStore, useGameStore } from "@store";
 
 export default function PlayerCard({ player }: { player: Player }) {
   const { consumeItem, setSelectedItem, players } = usePlayersStore();
-  const { currentPlayerIndex, winner } = useGameStore();
+  const { currentPlayerIndex, stage } = useGameStore();
 
   const potionItems = useMemo(
     () =>
@@ -66,11 +67,11 @@ export default function PlayerCard({ player }: { player: Player }) {
         </div>
       </div>
 
-      <div className="flex flex-row">
+      <div className="grid grid-cols-3 gap-4">
         <ItemButton
           quantity={potionItems.length}
           iconComponent={PotionIcon}
-          disabled={Boolean(winner || !isPlayerTurn)}
+          disabled={Boolean(stage === TurnStage.end || !isPlayerTurn)}
           onClick={() =>
             potionItems.length &&
             consumeItem({ item: potionItems[potionItems.length - 1], player })
@@ -80,7 +81,7 @@ export default function PlayerCard({ player }: { player: Player }) {
         <ItemButton
           quantity={rockItems.length}
           iconComponent={RockIcon}
-          disabled={Boolean(winner || !isPlayerTurn)}
+          disabled={Boolean(stage === TurnStage.end || !isPlayerTurn)}
           onClick={() =>
             rockItems.length && setSelectedItem(rockItems[rockItems.length - 1])
           }
@@ -89,14 +90,12 @@ export default function PlayerCard({ player }: { player: Player }) {
         <ItemButton
           quantity={holoItems.length}
           iconComponent={HoloIcon}
-          disabled={Boolean(winner || !isPlayerTurn)}
+          disabled={Boolean(stage === TurnStage.end || !isPlayerTurn)}
           onClick={() =>
             holoItems.length &&
             consumeItem({ item: holoItems[holoItems.length - 1], player })
           }
         />
-
-        <button className="w-14 h-8 border border-border bg-secondary-800 mr-2 flex justify-center items-center relative cursor-pointer"></button>
       </div>
     </div>
   );

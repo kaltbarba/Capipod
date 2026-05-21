@@ -1,5 +1,6 @@
 import { useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
+import Button from "@components/Button";
 import type { PlayerConfig } from "@types";
 
 export default function PlayerSetupDialog({
@@ -79,13 +80,9 @@ export default function PlayerSetupDialog({
               </div>
             </fieldset>
 
-            <button
-              type="submit"
-              disabled={!name.trim()}
-              className="py-2 bg-amber-300 text-black font-bold rounded uppercase tracking-widest disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer hover:bg-amber-200 transition-colors"
-            >
+            <Button type="submit" disabled={!name.trim()} className="w-full">
               Confirm
-            </button>
+            </Button>
           </form>
         </Dialog.Content>
       </Dialog.Portal>
