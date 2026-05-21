@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { screen, fireEvent } from "@testing-library/react";
 import ItemButton from ".";
 import PotionIcon from "../../assets/potion.svg?react";
 import { renderWithProviders } from "@test";

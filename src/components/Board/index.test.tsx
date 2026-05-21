@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { render, fireEvent } from "@testing-library/react";
+import { fireEvent } from "@testing-library/react";
 import { renderWithProviders } from "@test";
 import Board from ".";
 import { useBoardStore, usePlayersStore, useGameStore } from "../../store";
