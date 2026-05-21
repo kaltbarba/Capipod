@@ -43,25 +43,25 @@ export default function Board({
     for (let i = 1; i <= selectedItem.effect.range; i++) {
       highlightedCoordinates.set(
         getCoordinateKey(
-          getNextCoordinate(currentPlayerCoordinate, Direction.up, i),
+          getNextCoordinate({ coordinate: currentPlayerCoordinate, direction: Direction.up, steps: i }),
         ),
         true,
       );
       highlightedCoordinates.set(
         getCoordinateKey(
-          getNextCoordinate(currentPlayerCoordinate, Direction.down, i),
+          getNextCoordinate({ coordinate: currentPlayerCoordinate, direction: Direction.down, steps: i }),
         ),
         true,
       );
       highlightedCoordinates.set(
         getCoordinateKey(
-          getNextCoordinate(currentPlayerCoordinate, Direction.left, i),
+          getNextCoordinate({ coordinate: currentPlayerCoordinate, direction: Direction.left, steps: i }),
         ),
         true,
       );
       highlightedCoordinates.set(
         getCoordinateKey(
-          getNextCoordinate(currentPlayerCoordinate, Direction.right, i),
+          getNextCoordinate({ coordinate: currentPlayerCoordinate, direction: Direction.right, steps: i }),
         ),
         true,
       );

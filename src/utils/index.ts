@@ -7,11 +7,15 @@ export {
   getRandomCoordinates,
 } from "./boardGenerator";
 
-export const getNextCoordinate = (
-  coordinate: Coordinate,
-  direction: Direction,
-  steps: number = 1,
-): Coordinate => {
+export const getNextCoordinate = ({
+  coordinate,
+  direction,
+  steps = 1,
+}: {
+  coordinate: Coordinate;
+  direction: Direction;
+  steps?: number;
+}): Coordinate => {
   return {
     [Direction.up]: { x: coordinate.x, y: coordinate.y - 1 * steps },
     [Direction.down]: { x: coordinate.x, y: coordinate.y + 1 * steps },

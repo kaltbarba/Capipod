@@ -40,7 +40,13 @@ export function itemPickedUp({
   return createLogEntry(`${playerName} picked up ${itemName}`);
 }
 
-export function podActivated(playerName: string, podName: string): LogEntry {
+export function podActivated({
+  playerName,
+  podName,
+}: {
+  playerName: string;
+  podName: string;
+}): LogEntry {
   return createLogEntry(`${playerName} activated ${podName}`);
 }
 
