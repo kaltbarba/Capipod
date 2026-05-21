@@ -133,19 +133,19 @@ function App() {
 
       switch (e.key) {
         case "ArrowUp":
-          movePlayer(currentPlayer, Direction.up);
+          movePlayer({ player: currentPlayer, direction: Direction.up });
           e.preventDefault();
           break;
         case "ArrowDown":
-          movePlayer(currentPlayer, Direction.down);
+          movePlayer({ player: currentPlayer, direction: Direction.down });
           e.preventDefault();
           break;
         case "ArrowLeft":
-          movePlayer(currentPlayer, Direction.left);
+          movePlayer({ player: currentPlayer, direction: Direction.left });
           e.preventDefault();
           break;
         case "ArrowRight":
-          movePlayer(currentPlayer, Direction.right);
+          movePlayer({ player: currentPlayer, direction: Direction.right });
           e.preventDefault();
           break;
       }

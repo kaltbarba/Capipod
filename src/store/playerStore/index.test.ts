@@ -75,7 +75,7 @@ describe("playerStore", () => {
 
   it("movePlayer does nothing if stepsRemaining is 0", () => {
     playerStore.getState().setPlayers([player]);
-    playerStore.getState().movePlayer(player, "right");
+    playerStore.getState().movePlayer({ player, direction: Direction.right });
     expect(playerStore.getState().players[0].coordinate).toEqual(
       player.coordinate,
     );
@@ -85,7 +85,7 @@ describe("playerStore", () => {
     const movingPlayer = { ...player, stepsRemaining: 3 };
     playerStore.getState().setPlayers([movingPlayer]);
     gameStore.setState({ stage: TurnStage.moving });
-    playerStore.getState().movePlayer(movingPlayer, "right");
+    playerStore.getState().movePlayer({ player: movingPlayer, direction: Direction.right });
 
     const updatedPlayer = playerStore.getState().players[0];
     expect(updatedPlayer.coordinate).toEqual({ x: 1, y: 0 });
@@ -97,7 +97,7 @@ describe("playerStore", () => {
     playerStore.getState().setPlayers([movingPlayer]);
     boardStore.getState().setItems([potionItem]);
     gameStore.setState({ stage: TurnStage.moving });
-    playerStore.getState().movePlayer(movingPlayer, Direction.down);
+    playerStore.getState().movePlayer({ player: movingPlayer, direction: Direction.down });
 
     const updatedPlayer = playerStore.getState().players[0];
     expect(updatedPlayer.inventory.length).toBe(1);
@@ -110,7 +110,7 @@ describe("playerStore", () => {
     playerStore.getState().setPlayers([movingPlayer]);
     boardStore.getState().setPods([podAtNextCoordinate]);
     gameStore.setState({ stage: TurnStage.moving });
-    playerStore.getState().movePlayer(movingPlayer, Direction.right);
+    playerStore.getState().movePlayer({ player: movingPlayer, direction: Direction.right });
 
     const updatedPlayer = playerStore.getState().players[0];
     expect(updatedPlayer.healthPoints).toBe(
@@ -124,7 +124,7 @@ describe("playerStore", () => {
     playerStore.getState().setPlayers([movingPlayer]);
     boardStore.getState().setPods([podAtNextCoordinate]);
     gameStore.setState({ stage: TurnStage.moving });
-    playerStore.getState().movePlayer(movingPlayer, Direction.right);
+    playerStore.getState().movePlayer({ player: movingPlayer, direction: Direction.right });
 
     const updatedPlayer = playerStore.getState().players[0];
     expect(updatedPlayer.healthPoints).toBe(
@@ -143,7 +143,7 @@ describe("playerStore", () => {
     playerStore.getState().setPlayers([movingPlayer]);
     boardStore.getState().setPods([podAtNextCoordinate]);
     gameStore.setState({ stage: TurnStage.moving });
-    playerStore.getState().movePlayer(movingPlayer, Direction.right);
+    playerStore.getState().movePlayer({ player: movingPlayer, direction: Direction.right });
 
     expect(playerStore.getState().players[0].healthPoints).toBe(
       player.healthPoints,
@@ -156,7 +156,7 @@ describe("playerStore", () => {
     playerStore.getState().setPlayers([movingPlayer]);
     boardStore.getState().setBuildings([buildingAtNextCoordinate]);
     gameStore.setState({ stage: TurnStage.moving });
-    playerStore.getState().movePlayer(movingPlayer, Direction.right);
+    playerStore.getState().movePlayer({ player: movingPlayer, direction: Direction.right });
 
     expect(playerStore.getState().players[0].coordinate).toEqual(
       player.coordinate,
@@ -167,7 +167,7 @@ describe("playerStore", () => {
     const movingPlayer = { ...player, stepsRemaining: 3 };
     playerStore.getState().setPlayers([movingPlayer]);
     gameStore.setState({ stage: TurnStage.moving });
-    playerStore.getState().movePlayer(movingPlayer, Direction.left);
+    playerStore.getState().movePlayer({ player: movingPlayer, direction: Direction.left });
 
     expect(playerStore.getState().players[0].coordinate).toEqual(
       player.coordinate,
@@ -182,7 +182,7 @@ describe("playerStore", () => {
       .getState()
       .setShelterCoordinate({ coordinate: shelterCoordinate });
     gameStore.setState({ stage: TurnStage.moving });
-    playerStore.getState().movePlayer(movingPlayer, Direction.right);
+    playerStore.getState().movePlayer({ player: movingPlayer, direction: Direction.right });
 
     expect(gameStore.getState().winner?.id).toBe(player.id);
   });

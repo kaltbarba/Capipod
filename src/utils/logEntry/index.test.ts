@@ -30,7 +30,7 @@ describe("logEntry", () => {
   });
 
   it("podActivated", () => {
-    const log = logEntry.podActivated("Kenny", "Meat Grinder");
+    const log = logEntry.podActivated({ playerName: "Kenny", podName: "Meat Grinder" });
     expect(log.message).toBe("Kenny activated Meat Grinder");
   });
 
