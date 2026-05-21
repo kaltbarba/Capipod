@@ -1,14 +1,16 @@
 import DieIcon from "../../assets/die.svg?react";
 
+import { TurnStage } from "@types";
 import { usePlayersStore, useGameStore } from "@store";
+import Button from "@components/Button";
 
 export default function TurnSection() {
-  const { currentPlayerIndex, winner } = useGameStore();
+  const { currentPlayerIndex, stage } = useGameStore();
   const { players, rollDieForPlayer, finishPlayerTurn } = usePlayersStore();
 
   return (
-    <section className="border-2 border-border bg-surface flex flex-col justify-center items-center p-8">
-      <h2 className="text-content font-medium text-lg text-left w-full mb-4">
+    <section className="border-2 border-border bg-surface flex flex-col items-center p-6 gap-4">
+      <h2 className="text-content font-medium text-lg text-left w-full">
         {players[currentPlayerIndex]?.name}'s turn -{" "}
         {players[currentPlayerIndex]?.die
           ? `${players[currentPlayerIndex]?.stepsRemaining} steps remainig`
@@ -17,14 +19,14 @@ export default function TurnSection() {
 
       <button
         className={[
-          "text-xl rounded mb-4",
+          "rounded",
           players[currentPlayerIndex]?.die ||
           players[currentPlayerIndex]?.stepsRemaining
             ? "disabled:opacity-30 disabled:cursor-not-allowed"
-            : "cursor-pointer ",
+            : "cursor-pointer",
         ].join(" ")}
         disabled={
-          !!winner ||
+          stage === TurnStage.end ||
           !!(
             players[currentPlayerIndex]?.die ||
             players[currentPlayerIndex]?.stepsRemaining
@@ -43,23 +45,17 @@ export default function TurnSection() {
         />
       </button>
 
-      <button
-        className={[
-          "text-xl bg-button-danger font-semibold border-border px-8 py-4 rounded cursor-pointer w-full",
-          !players[currentPlayerIndex]?.die ||
-          !!players[currentPlayerIndex]?.stepsRemaining
-            ? "disabled:opacity-30 disabled:cursor-not-allowed"
-            : "cursor-pointer ",
-        ].join(" ")}
+      <Button
+        className="w-full"
         onClick={() => finishPlayerTurn(players[currentPlayerIndex])}
         disabled={
-          !!winner ||
+          stage === TurnStage.end ||
           !players[currentPlayerIndex]?.die ||
           !!players[currentPlayerIndex]?.stepsRemaining
         }
       >
         Finish turn
-      </button>
+      </Button>
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Button from "../Button";
 import PlayerSetupDialog from "../PlayerSetupDialog";
 import RulesDialog from "../RulesDialog";
 import type { PlayerConfig } from "@types";
@@ -73,13 +74,9 @@ export default function LobbyScreen({
         )}
       </section>
 
-      <button
-        disabled={players.length < 2}
-        onClick={() => onStart(players)}
-        className="px-10 py-3 bg-amber-300 text-black font-bold rounded tracking-widest uppercase disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer hover:bg-amber-200 transition-colors"
-      >
+      <Button disabled={players.length < 2} onClick={() => onStart(players)}>
         Start Game
-      </button>
+      </Button>
 
       <RulesDialog />
 

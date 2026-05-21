@@ -49,6 +49,11 @@ describe("logEntry", () => {
     expect(log.message).toBe("All pods are now visible");
   });
 
+  it("allPlayersEliminated", () => {
+    const log = logEntry.allPlayersEliminated();
+    expect(log.message).toBe("All players were eliminated. Game over.");
+  });
+
   it("playerHealed", () => {
     const log = logEntry.playerHealed({ playerName: "Kenny", amount: 2 });
     expect(log.message).toBe("Kenny healed for 2 HP");

@@ -72,13 +72,41 @@ describe("<App />", () => {
   });
 
   it("shows winner overlay when there is a winner", () => {
-    useGameStore.setState({ gameStarted: true, winner: player });
+    useGameStore.setState({ gameStarted: true, stage: TurnStage.end, winner: player });
 
     render(<App />);
 
     expect(
       screen.getByText(`${player.name} reached the shelter and won the game`),
     ).toBeInTheDocument();
+  });
+
+  it("shows elimination overlay when all players are eliminated", () => {
+    useGameStore.setState({ gameStarted: true, stage: TurnStage.end });
+
+    render(<App />);
+
+    expect(screen.getByText("All players were eliminated")).toBeInTheDocument();
+  });
+
+  it("shows Play Again button in the game-over overlay", () => {
+    useGameStore.setState({ gameStarted: true, stage: TurnStage.end });
+
+    render(<App />);
+
+    expect(screen.getByRole("button", { name: /play again/i })).toBeInTheDocument();
+  });
+
+  it("clicking Play Again resets stage and winner", () => {
+    useGameStore.setState({ gameStarted: true, stage: TurnStage.end, winner: player });
+    usePlayersStore.setState({ players: [player] });
+
+    render(<App />);
+
+    fireEvent.click(screen.getByRole("button", { name: /play again/i }));
+
+    expect(useGameStore.getState().stage).toBe(TurnStage.start);
+    expect(useGameStore.getState().winner).toBeUndefined();
   });
 
   it("does not show winner overlay without a winner", () => {

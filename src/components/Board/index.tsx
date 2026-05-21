@@ -43,25 +43,41 @@ export default function Board({
     for (let i = 1; i <= selectedItem.effect.range; i++) {
       highlightedCoordinates.set(
         getCoordinateKey(
-          getNextCoordinate({ coordinate: currentPlayerCoordinate, direction: Direction.up, steps: i }),
+          getNextCoordinate({
+            coordinate: currentPlayerCoordinate,
+            direction: Direction.up,
+            steps: i,
+          }),
         ),
         true,
       );
       highlightedCoordinates.set(
         getCoordinateKey(
-          getNextCoordinate({ coordinate: currentPlayerCoordinate, direction: Direction.down, steps: i }),
+          getNextCoordinate({
+            coordinate: currentPlayerCoordinate,
+            direction: Direction.down,
+            steps: i,
+          }),
         ),
         true,
       );
       highlightedCoordinates.set(
         getCoordinateKey(
-          getNextCoordinate({ coordinate: currentPlayerCoordinate, direction: Direction.left, steps: i }),
+          getNextCoordinate({
+            coordinate: currentPlayerCoordinate,
+            direction: Direction.left,
+            steps: i,
+          }),
         ),
         true,
       );
       highlightedCoordinates.set(
         getCoordinateKey(
-          getNextCoordinate({ coordinate: currentPlayerCoordinate, direction: Direction.right, steps: i }),
+          getNextCoordinate({
+            coordinate: currentPlayerCoordinate,
+            direction: Direction.right,
+            steps: i,
+          }),
         ),
         true,
       );
@@ -100,7 +116,7 @@ export default function Board({
     >
       {Array.from({ length: size }, (_, y) =>
         Array.from({ length: size }, (_, x) => {
-          // REFACTOR
+          // [REFACTOR]
           const pod = podsMap.get(`${x},${y}`);
           const building = buildingsMap.get(`${x},${y}`);
           const player = playersMap.get(`${x},${y}`);
@@ -112,21 +128,12 @@ export default function Board({
               : ""
             : "";
 
-          const internalBorder = building
-            ? {
-                borderTopColor: buildingsMap.get(`${x},${y - 1}`) === building ? "transparent" : undefined,
-                borderBottomColor: buildingsMap.get(`${x},${y + 1}`) === building ? "transparent" : undefined,
-                borderLeftColor: buildingsMap.get(`${x - 1},${y}`) === building ? "transparent" : undefined,
-                borderRightColor: buildingsMap.get(`${x + 1},${y}`) === building ? "transparent" : undefined,
-              }
-            : {};
-
           return (
             <div
               key={`${x},${y}`}
               style={{
-                backgroundColor: player && player.healthPoints > 0 ? player.color : undefined,
-                ...internalBorder,
+                backgroundColor:
+                  player && player.healthPoints > 0 ? player.color : undefined,
               }}
               className={[
                 "min-w-0 min-h-0 flex justify-center items-center board-cell relative",

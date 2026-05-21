@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from "react";
 import Board from "@components/Board";
+import Button from "@components/Button";
 import Header from "@components/Header";
 import LogSection from "@components/LogSection";
 import TurnSection from "@components/TurnSection";
@@ -9,14 +10,11 @@ import PodsData from "./data/pods";
 import { potionItem, rockItem, holoItem } from "./data/items";
 import BuildingsData from "./data/buildings";
 
-import { Direction, PodState } from "@types";
+import { Direction, PodState, TurnStage } from "@types";
 import type { PlayerConfig } from "@types";
 
-import { usePlayersStore, useBoardStore, useGameStore } from "@store";
-import {
-  getRandomBorderCoordinates,
-  getRandomCoordinates,
-} from "./utils/boardGenerator";
+import { usePlayersStore, useBoardStore, useGameStore, useLogStore } from "@store";
+import { getRandomBorderCoordinates, getRandomCoordinates } from "@utils";
 import { getCoordinateKey } from "@utils";
 
 import "./App.scss";
@@ -35,7 +33,7 @@ function App() {
     shelterCoordinate,
   } = useBoardStore();
   const { setPlayers } = usePlayersStore();
-  const { winner, gameStarted, startGame } = useGameStore();
+  const { stage, winner, gameStarted, startGame, reset } = useGameStore();
 
   useEffect(() => {
     setBuildings(BuildingsData);
@@ -124,6 +122,16 @@ function App() {
     ],
   );
 
+  const onRestart = useCallback(() => {
+    const playerConfigs = usePlayersStore.getState().players.map((p) => ({
+      name: p.name,
+      color: p.color,
+    }));
+    useLogStore.getState().clearLogs();
+    reset();
+    onGameStart(playerConfigs);
+  }, [reset, onGameStart]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent): void => {
       const { players } = usePlayersStore.getState();
@@ -172,13 +180,18 @@ function App() {
             size={size}
             className={[
               "h-full overflow-hidden",
-              winner ? "opacity-30" : "",
+              stage === TurnStage.end ? "opacity-30" : "",
             ].join(" ")}
           />
-          {winner ? (
-            <div className="whitespace-nowrap text-3xl text-amber-300 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface-element p-20 border-2 border-border rounded focus:outline-none">
-              {winner.name} reached the shelter and won the game
-            </div>
+          {stage === TurnStage.end ? (
+            <section className="text-amber-300 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface-element p-20 border-2 border-border rounded flex flex-col items-center gap-6">
+              <p className="text-3xl whitespace-nowrap">
+                {winner
+                  ? `${winner.name} reached the shelter and won the game`
+                  : "All players were eliminated"}
+              </p>
+              <Button onClick={onRestart}>Play Again</Button>
+            </section>
           ) : null}
         </div>
 
