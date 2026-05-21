@@ -7,13 +7,21 @@ export default function TurnSection() {
   const { players, rollDieForPlayer, finishPlayerTurn } = usePlayersStore();
 
   return (
-    <section className="border-2 border-border bg-surface flex flex-col justify-center items-center p-8">
-      <h2 className="text-content font-medium text-lg text-left w-full mb-4">
-        {players[currentPlayerIndex]?.name}'s turn -{" "}
-        {players[currentPlayerIndex]?.die
-          ? `${players[currentPlayerIndex]?.stepsRemaining} steps remainig`
-          : "CLICK ON DIE!"}
+    <section
+      className="border-2 bg-surface flex flex-col justify-center items-center p-8"
+      style={{ borderColor: players[currentPlayerIndex]?.color }}
+    >
+      <h2
+        className="font-bold text-xl text-left w-full mb-1"
+        style={{ color: players[currentPlayerIndex]?.color }}
+      >
+        {players[currentPlayerIndex]?.name}
       </h2>
+      <p className="text-content/60 text-sm text-left w-full mb-4">
+        {players[currentPlayerIndex]?.die
+          ? `${players[currentPlayerIndex]?.stepsRemaining} steps remaining`
+          : "Roll the die to start your turn"}
+      </p>
 
       <button
         className={[

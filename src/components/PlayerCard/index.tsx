@@ -43,10 +43,14 @@ export default function PlayerCard({ player }: { player: Player }) {
     <div
       key={player.name}
       className={[
-        "h-fit flex flex-col bg-surface-element rounded py-2 px-4",
-        isPlayerTurn ? "ring-3 ring-gray-500" : "border-border border-2",
-        player.healthPoints <= 0 ? "opacity-30 grayscale" : "",
+        "h-fit flex flex-col bg-surface-element border-2 border-border py-2 px-4",
+        player.healthPoints <= 0
+          ? "opacity-30 grayscale"
+          : !isPlayerTurn
+            ? "opacity-50"
+            : "",
       ].join(" ")}
+      style={{ borderColor: player.color }}
     >
       <div className="flex flex-row items-center mb-2">
         <div
@@ -71,6 +75,8 @@ export default function PlayerCard({ player }: { player: Player }) {
           quantity={potionItems.length}
           iconComponent={PotionIcon}
           disabled={Boolean(winner || !isPlayerTurn)}
+          label="Health Potion"
+          description="Heals 1 HP"
           onClick={() =>
             potionItems.length &&
             consumeItem({ item: potionItems[potionItems.length - 1], player })
@@ -81,6 +87,8 @@ export default function PlayerCard({ player }: { player: Player }) {
           quantity={rockItems.length}
           iconComponent={RockIcon}
           disabled={Boolean(winner || !isPlayerTurn)}
+          label="Rock"
+          description="Activates a pod within range (2 cells)"
           onClick={() =>
             rockItems.length && setSelectedItem(rockItems[rockItems.length - 1])
           }
@@ -90,6 +98,8 @@ export default function PlayerCard({ player }: { player: Player }) {
           quantity={holoItems.length}
           iconComponent={HoloIcon}
           disabled={Boolean(winner || !isPlayerTurn)}
+          label="Holo Card"
+          description="Reveals all pods on the board"
           onClick={() =>
             holoItems.length &&
             consumeItem({ item: holoItems[holoItems.length - 1], player })

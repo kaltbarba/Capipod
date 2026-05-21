@@ -35,7 +35,13 @@ interface PlayerState {
   playersMap: Map<CoordinateKey, Player>;
 
   rollDieForPlayer: (player: Player) => void;
-  movePlayer: ({ player, direction }: { player: Player; direction: Direction }) => void;
+  movePlayer: ({
+    player,
+    direction,
+  }: {
+    player: Player;
+    direction: Direction;
+  }) => void;
   consumeItem: (params: ConsumeItemParams) => void;
 
   selectedItem: GameItem | null;
@@ -95,30 +101,61 @@ const effectHandler: EffectHandler = {
   },
 };
 
-function handlePodInteraction({ player, pod }: { player: Player; pod: Pod }): Player {
+function handlePodInteraction({
+  player,
+  pod,
+}: {
+  player: Player;
+  pod: Pod;
+}): Player {
   if (pod.state === PodState.disabled) return player;
 
   if (pod.state === PodState.idle) {
     boardStore.getState().activatePod(getCoordinateKey(pod.coordinate));
   }
 
-  const updatedPlayer = { ...player, healthPoints: player.healthPoints - pod.damage };
+  const updatedPlayer = {
+    ...player,
+    healthPoints: player.healthPoints - pod.damage,
+  };
 
-  logStore.getState().addLog(logEntry.podActivated({ playerName: player.name, podName: pod.name }));
-  logStore.getState().addLog(logEntry.podDamagedPlayer({ playerName: player.name, podDamage: pod.damage, podName: pod.name }));
+  logStore
+    .getState()
+    .addLog(
+      logEntry.podActivated({ playerName: player.name, podName: pod.name }),
+    );
+  logStore.getState().addLog(
+    logEntry.podDamagedPlayer({
+      playerName: player.name,
+      podDamage: pod.damage,
+      podName: pod.name,
+    }),
+  );
 
   if (updatedPlayer.healthPoints <= 0) {
-    logStore.getState().addLog(logEntry.playerEliminated({ playerName: player.name }));
+    logStore
+      .getState()
+      .addLog(logEntry.playerEliminated({ playerName: player.name }));
     return { ...updatedPlayer, stepsRemaining: 0 };
   }
 
   return updatedPlayer;
 }
 
-function handleItemPickup({ player, item }: { player: Player; item: GameItem }): Player {
+function handleItemPickup({
+  player,
+  item,
+}: {
+  player: Player;
+  item: GameItem;
+}): Player {
   if (item.trigger !== Trigger.pickup) return player;
 
-  logStore.getState().addLog(logEntry.itemPickedUp({ playerName: player.name, itemName: item.name }));
+  logStore
+    .getState()
+    .addLog(
+      logEntry.itemPickedUp({ playerName: player.name, itemName: item.name }),
+    );
   boardStore.getState().removeItem(getCoordinateKey(item.coordinate));
   return { ...player, inventory: [...player.inventory, item] };
 }
@@ -167,9 +204,12 @@ const usePlayersStore = create<PlayerState>((set, get) => ({
       const pod = boardState.podsMap.get(effectResult.boardUpdate.activatePod);
       if (pod) {
         boardState.activatePod(effectResult.boardUpdate.activatePod);
-        logStore
-          .getState()
-          .addLog(logEntry.podActivated({ playerName: player.name, podName: pod.name }));
+        logStore.getState().addLog(
+          logEntry.podActivated({
+            playerName: player.name,
+            podName: pod.name,
+          }),
+        );
       }
     }
 
@@ -191,8 +231,17 @@ const usePlayersStore = create<PlayerState>((set, get) => ({
       );
   },
 
-  movePlayer: ({ player, direction }: { player: Player; direction: Direction }) => {
-    const nextCoordinate = getNextCoordinate({ coordinate: player.coordinate, direction });
+  movePlayer: ({
+    player,
+    direction,
+  }: {
+    player: Player;
+    direction: Direction;
+  }) => {
+    const nextCoordinate = getNextCoordinate({
+      coordinate: player.coordinate,
+      direction,
+    });
     const nextCoordinateKey = getCoordinateKey(nextCoordinate);
 
     if (!isMovingAllowed({ player, nextCoordinate })) return;
@@ -207,23 +256,37 @@ const usePlayersStore = create<PlayerState>((set, get) => ({
       stepsRemaining: player.stepsRemaining - 1,
     };
 
-    logState.addLog(logEntry.playerMoved({ playerName: player.name, coordinate: nextCoordinate, direction }));
+    logState.addLog(
+      logEntry.playerMoved({
+        playerName: player.name,
+        coordinate: nextCoordinate,
+        direction,
+      }),
+    );
 
     const podAtCoordinate = boardState.podsMap.get(nextCoordinateKey);
     if (podAtCoordinate) {
-      updatedPlayer = handlePodInteraction({ player: updatedPlayer, pod: podAtCoordinate });
+      updatedPlayer = handlePodInteraction({
+        player: updatedPlayer,
+        pod: podAtCoordinate,
+      });
     }
 
     const itemAtCoordinate = boardState.itemsMap.get(nextCoordinateKey);
     if (itemAtCoordinate) {
-      updatedPlayer = handleItemPickup({ player: updatedPlayer, item: itemAtCoordinate });
+      updatedPlayer = handleItemPickup({
+        player: updatedPlayer,
+        item: itemAtCoordinate,
+      });
     }
 
     get().setPlayers(replacePlayer({ players: get().players, updatedPlayer }));
 
     if (nextCoordinateKey === getCoordinateKey(boardState.shelterCoordinate)) {
       gameState.finish({ winner: player });
-      logState.addLog(logEntry.playerReachedShelter({ playerName: player.name }));
+      logState.addLog(
+        logEntry.playerReachedShelter({ playerName: player.name }),
+      );
     }
   },
 
@@ -239,13 +302,15 @@ const usePlayersStore = create<PlayerState>((set, get) => ({
     const updatedPlayer: Player = { ...player, die: 0, stepsRemaining: 0 };
     set((state) => ({
       players: replacePlayer({ players: state.players, updatedPlayer }),
+      selectedItem: null,
     }));
 
     const players = get().players;
-    const total = players.length;
-    let nextIndex = (gameStore.getState().currentPlayerIndex + 1) % total;
+    const totalPlayers = players.length;
+    let nextIndex =
+      (gameStore.getState().currentPlayerIndex + 1) % totalPlayers;
     while (players[nextIndex].healthPoints <= 0) {
-      nextIndex = (nextIndex + 1) % total;
+      nextIndex = (nextIndex + 1) % totalPlayers;
     }
     gameStore.setState({ currentPlayerIndex: nextIndex });
   },

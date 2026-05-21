@@ -1,10 +1,12 @@
 import { useCallback, useMemo } from "react";
+import * as Tooltip from "@radix-ui/react-tooltip";
 import { getNextCoordinate, getCoordinateKey } from "@utils";
 
 import {
   Direction,
   ItemCategory,
   PodState,
+  TurnStage,
   type GameItem,
   type Coordinate,
   EffectType,
@@ -29,9 +31,42 @@ export default function Board({
 }) {
   const { buildingsMap, podsMap, shelterCoordinate, itemsMap } =
     useBoardStore();
-  const { podsRevealed, currentPlayerIndex } = useGameStore();
+  const { podsRevealed, currentPlayerIndex, stage } = useGameStore();
   const { players, playersMap, selectedItem, consumeItem, setSelectedItem } =
     usePlayersStore();
+
+  const currentPlayerKey = useMemo(
+    () =>
+      players[currentPlayerIndex]
+        ? getCoordinateKey(players[currentPlayerIndex].coordinate)
+        : null,
+    [currentPlayerIndex, players],
+  );
+
+  const isDirectionBlocked = useMemo(() => {
+    const blocked = new Set<Direction>();
+    if (!players[currentPlayerIndex]) return blocked;
+
+    const { coordinate } = players[currentPlayerIndex];
+    for (const direction of [
+      Direction.up,
+      Direction.down,
+      Direction.left,
+      Direction.right,
+    ]) {
+      const next = getNextCoordinate({ coordinate, direction });
+      if (
+        next.x < 0 ||
+        next.x >= size ||
+        next.y < 0 ||
+        next.y >= size ||
+        buildingsMap.has(getCoordinateKey(next))
+      ) {
+        blocked.add(direction);
+      }
+    }
+    return blocked;
+  }, [players, currentPlayerIndex, size, buildingsMap]);
 
   const isSelectedItemThrowableAt = useMemo(() => {
     const highlightedCoordinates = new Map();
@@ -40,35 +75,27 @@ export default function Board({
       return highlightedCoordinates;
 
     const { coordinate: currentPlayerCoordinate } = players[currentPlayerIndex];
-    for (let i = 1; i <= selectedItem.effect.range; i++) {
-      highlightedCoordinates.set(
-        getCoordinateKey(
-          getNextCoordinate({ coordinate: currentPlayerCoordinate, direction: Direction.up, steps: i }),
-        ),
-        true,
-      );
-      highlightedCoordinates.set(
-        getCoordinateKey(
-          getNextCoordinate({ coordinate: currentPlayerCoordinate, direction: Direction.down, steps: i }),
-        ),
-        true,
-      );
-      highlightedCoordinates.set(
-        getCoordinateKey(
-          getNextCoordinate({ coordinate: currentPlayerCoordinate, direction: Direction.left, steps: i }),
-        ),
-        true,
-      );
-      highlightedCoordinates.set(
-        getCoordinateKey(
-          getNextCoordinate({ coordinate: currentPlayerCoordinate, direction: Direction.right, steps: i }),
-        ),
-        true,
-      );
+
+    for (const direction of [
+      Direction.up,
+      Direction.down,
+      Direction.left,
+      Direction.right,
+    ]) {
+      for (let i = 1; i <= selectedItem.effect.range; i++) {
+        const coordinate = getNextCoordinate({
+          coordinate: currentPlayerCoordinate,
+          direction,
+          steps: i,
+        });
+        const key = getCoordinateKey(coordinate);
+        if (buildingsMap.has(key)) break;
+        highlightedCoordinates.set(key, true);
+      }
     }
 
     return highlightedCoordinates;
-  }, [players, selectedItem, currentPlayerIndex]);
+  }, [players, selectedItem, currentPlayerIndex, buildingsMap]);
 
   const onClickCell = useCallback(
     ({
@@ -100,7 +127,7 @@ export default function Board({
     >
       {Array.from({ length: size }, (_, y) =>
         Array.from({ length: size }, (_, x) => {
-          // REFACTOR
+          // [REFACTOR]
           const pod = podsMap.get(`${x},${y}`);
           const building = buildingsMap.get(`${x},${y}`);
           const player = playersMap.get(`${x},${y}`);
@@ -114,29 +141,43 @@ export default function Board({
 
           const internalBorder = building
             ? {
-                borderTopColor: buildingsMap.get(`${x},${y - 1}`) === building ? "transparent" : undefined,
-                borderBottomColor: buildingsMap.get(`${x},${y + 1}`) === building ? "transparent" : undefined,
-                borderLeftColor: buildingsMap.get(`${x - 1},${y}`) === building ? "transparent" : undefined,
-                borderRightColor: buildingsMap.get(`${x + 1},${y}`) === building ? "transparent" : undefined,
+                borderTopColor:
+                  buildingsMap.get(`${x},${y - 1}`) === building
+                    ? "transparent"
+                    : undefined,
+                borderBottomColor:
+                  buildingsMap.get(`${x},${y + 1}`) === building
+                    ? "transparent"
+                    : undefined,
+                borderLeftColor:
+                  buildingsMap.get(`${x - 1},${y}`) === building
+                    ? "transparent"
+                    : undefined,
+                borderRightColor:
+                  buildingsMap.get(`${x + 1},${y}`) === building
+                    ? "transparent"
+                    : undefined,
               }
             : {};
+
+          const podTooltipVisible =
+            pod && (pod.state !== PodState.idle || podsRevealed);
 
           return (
             <div
               key={`${x},${y}`}
               style={{
-                backgroundColor: player && player.healthPoints > 0 ? player.color : undefined,
+                backgroundColor:
+                  player && player.healthPoints > 0 ? player.color : undefined,
                 ...internalBorder,
               }}
               className={[
                 "min-w-0 min-h-0 flex justify-center items-center board-cell relative",
                 building ? "building" : "",
-                (pod && pod.state !== PodState.idle) || podsRevealed
-                  ? "group"
-                  : "",
                 podClass,
                 selectedItem?.category === ItemCategory.rock &&
-                isSelectedItemThrowableAt.has(getCoordinateKey({ x, y }))
+                isSelectedItemThrowableAt.has(getCoordinateKey({ x, y })) &&
+                !building
                   ? "selection-highlight cursor-pointer"
                   : "",
               ].join(" ")}
@@ -157,21 +198,58 @@ export default function Board({
                 <ShelterIcon className="w-full h-full" />
               )}
 
-              {/* [BUG]: pulse animation affecting tooltip */}
-              {pod ? (
-                <div
-                  className="animate-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1
-                hidden group-hover:block bg-surface-element border border-border rounded z-10 whitespace-nowrap"
-                >
-                  <div className="flex items-center gap-1 p-2 text-sm text-content">
-                    <DamageIcon className="w-6 h-6" />
-                    <span>{pod.damage}</span>
-                    <DurationIcon className="w-6 h-6 ml-2" />
-                    <span>
-                      {pod.activeTurnsRemaining}/{pod.duration}
-                    </span>
-                  </div>
-                </div>
+              {currentPlayerKey === getCoordinateKey({ x, y }) &&
+                stage === TurnStage.moving &&
+                (player?.stepsRemaining ?? 0) > 0 && (
+                  <>
+                    {!isDirectionBlocked.has(Direction.up) && (
+                      <span className="move-arrow absolute left-1/2 -translate-x-1/2 -top-8 text-white text-xl font-bold">
+                        &uarr;
+                      </span>
+                    )}
+                    {!isDirectionBlocked.has(Direction.down) && (
+                      <span className="move-arrow absolute left-1/2 -translate-x-1/2 -bottom-8 text-white text-xl font-bold">
+                        &darr;
+                      </span>
+                    )}
+                    {!isDirectionBlocked.has(Direction.left) && (
+                      <span className="move-arrow absolute top-1/2 -translate-y-1/2 -left-8 text-white text-xl font-bold">
+                        &larr;
+                      </span>
+                    )}
+                    {!isDirectionBlocked.has(Direction.right) && (
+                      <span className="move-arrow absolute top-1/2 -translate-y-1/2 -right-8 text-white text-xl font-bold">
+                        &rarr;
+                      </span>
+                    )}
+                  </>
+                )}
+
+              {podTooltipVisible ? (
+                <Tooltip.Root>
+                  <Tooltip.Trigger
+                    className="absolute inset-0 cursor-[inherit]"
+                    aria-label={pod.name}
+                    tabIndex={-1}
+                  />
+                  <Tooltip.Portal>
+                    <Tooltip.Content
+                      side="top"
+                      sideOffset={6}
+                      className="bg-background border border-border rounded px-3 py-2 text-content text-sm z-50 shadow-lg"
+                    >
+                      <p className="font-semibold mb-1">{pod.name}</p>
+                      <div className="flex items-center gap-1">
+                        <DamageIcon className="w-4 h-4" />
+                        <span>{pod.damage}</span>
+                        <DurationIcon className="w-4 h-4 ml-2" />
+                        <span>
+                          {pod.activeTurnsRemaining}/{pod.duration}
+                        </span>
+                      </div>
+                    </Tooltip.Content>
+                  </Tooltip.Portal>
+                </Tooltip.Root>
               ) : null}
             </div>
           );
