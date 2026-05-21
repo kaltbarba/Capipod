@@ -1,4 +1,5 @@
 import PlayerCard from "../PlayerCard";
+import RulesDialog from "../RulesDialog";
 
 import { usePlayersStore } from "../../store";
 
@@ -12,11 +13,14 @@ export default function Header() {
       </div>
       <div
         style={{ gridTemplateColumns: `repeat(${players.length}, auto)` }}
-        className="grid gap-x-4 h-full items-center overflow-visible"
+        className="grid gap-x-4 h-full items-center overflow-visible "
       >
         {players.map((player) => (
           <PlayerCard key={player.name} player={player} />
         ))}
+      </div>
+      <div className="ml-auto flex items-center mx-8">
+        <RulesDialog />
       </div>
     </header>
   );
