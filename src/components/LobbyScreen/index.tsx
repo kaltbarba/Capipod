@@ -3,6 +3,7 @@ import Button from "../Button";
 import PlayerSetupDialog from "../PlayerSetupDialog";
 import RulesDialog from "../RulesDialog";
 import type { PlayerConfig } from "@types";
+import { getMessage } from "@/messages";
 
 const MAX_PLAYERS = 4;
 const COLORS: `#${string}`[] = [
@@ -38,7 +39,7 @@ export default function LobbyScreen({
 
   return (
     <main className="h-screen w-screen flex flex-col items-center justify-center bg-background gap-10">
-      <h1 className="text-5xl font-bold text-content">CapiPOD</h1>
+      <h1 className="text-5xl font-bold text-content">{getMessage("appName")}</h1>
 
       <section className="flex flex-col items-center gap-4 w-72">
         <ul className="w-full flex flex-col gap-2">
@@ -58,7 +59,7 @@ export default function LobbyScreen({
                 onClick={() => removePlayer(i)}
                 className="text-gray-500 hover:text-red-400 transition-colors cursor-pointer text-sm"
               >
-                Remove
+                {getMessage("removePlayer")}
               </button>
             </li>
           ))}
@@ -69,13 +70,13 @@ export default function LobbyScreen({
             onClick={() => setIsDialogOpen(true)}
             className="w-full py-2 border border-dashed border-border text-gray-500 hover:text-content hover:border-content rounded transition-colors cursor-pointer"
           >
-            + Add Player
+            {getMessage("addPlayer")}
           </button>
         )}
       </section>
 
       <Button disabled={players.length < 2} onClick={() => onStart(players)}>
-        Start Game
+        {getMessage("startGame")}
       </Button>
 
       <RulesDialog />
@@ -84,7 +85,7 @@ export default function LobbyScreen({
         key={String(isDialogOpen)}
         isOpen={isDialogOpen}
         onOpenChange={setIsDialogOpen}
-        title={`Player ${players.length + 1} Setup`}
+        title={getMessage("playerSetup", { number: players.length + 1 })}
         colors={availableColors}
         onSubmit={handlePlayerAdded}
       />

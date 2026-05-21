@@ -3,6 +3,7 @@ import DieIcon from "../../assets/die.svg?react";
 import { TurnStage } from "@types";
 import { usePlayersStore, useGameStore } from "@store";
 import Button from "@components/Button";
+import { getMessage } from "@/messages";
 
 export default function TurnSection() {
   const { currentPlayerIndex, stage } = useGameStore();
@@ -23,8 +24,8 @@ export default function TurnSection() {
       </h2>
       <p className="text-content/60 text-sm text-left w-full mb-4">
         {currentPlayer?.die
-          ? `${currentPlayer?.stepsRemaining} steps remaining`
-          : "Roll the die to start your turn"}
+          ? getMessage("stepsRemaining", { steps: currentPlayer?.stepsRemaining })
+          : getMessage("rollDie")}
       </p>
 
       <button
@@ -56,7 +57,7 @@ export default function TurnSection() {
           !!currentPlayer?.stepsRemaining
         }
       >
-        Finish turn
+        {getMessage("finishTurn")}
       </Button>
     </section>
   );

@@ -11,6 +11,8 @@ import RockIcon from "../../assets/rock.svg?react";
 import HoloIcon from "../../assets/holo.svg?react";
 import DieIcon from "../../assets/die.svg?react";
 
+import { getMessage } from "@/messages";
+
 function RuleRow({
   icon,
   text,
@@ -32,7 +34,7 @@ function Section({
   title,
   children,
 }: {
-  title: string;
+  title: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -63,20 +65,20 @@ export default function RulesDialog() {
           className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface-element border border-border rounded p-6 w-96 focus:outline-none flex flex-col gap-5"
         >
           <Dialog.Title className="text-content font-bold text-lg">
-            How to Play
+            {getMessage("howToPlay")}
           </Dialog.Title>
 
-          <Section title="Objective">
+          <Section title={getMessage("objective")}>
             <RuleRow
               icon={<ShelterIcon className="w-full h-full" />}
-              text="Be the first to reach the shelter to win."
+              text={getMessage("objectiveDescription")}
             />
           </Section>
 
-          <Section title="Movement">
+          <Section title={getMessage("movement")}>
             <RuleRow
               icon={<DieIcon className="w-full h-full" />}
-              text="Roll the die at the start of your turn to get your step count."
+              text={getMessage("movementDescription")}
             />
             <RuleRow
               icon={
@@ -84,42 +86,43 @@ export default function RulesDialog() {
                   &uarr; &darr; &larr; &rarr;
                 </span>
               }
-              text="Use arrow keys to move one cell at a time."
+              text={getMessage("arrowsDescription")}
             />
           </Section>
 
-          <Section title="Health">
+          <Section title={getMessage("health")}>
             <RuleRow
               icon={<HeartIcon className="w-full h-full" />}
-              text="Each player starts with 5 HP. Reaching 0 eliminates you from the game."
+              text={getMessage("healthDescription")}
             />
           </Section>
 
-          <Section title="Pods">
+          <Section title={getMessage("pods")}>
             <RuleRow
               icon={<PodIcon className="w-full h-full" />}
               text={
-                <span className="">
-                  Active pods deal <DamageIcon className="w-4 h-4 inline" />{" "}
-                  damage each turn they remain active for{" "}
-                  <DurationIcon className="w-4 h-4 inline" /> turns.
+                <span>
+                  {getMessage("podsDescription", {
+                    damageIcon: <DamageIcon className="w-4 h-4 inline" />,
+                    durationIcon: <DurationIcon className="w-4 h-4 inline" />,
+                  })}
                 </span>
               }
             />
           </Section>
 
-          <Section title="Items">
+          <Section title={getMessage("items")}>
             <RuleRow
               icon={<PotionIcon className="w-full h-full" />}
-              text="Health Potion — heals 1 HP when picked up."
+              text={<>{getMessage("potionItem")} — {getMessage("potionItemDescription")}</>}
             />
             <RuleRow
               icon={<RockIcon className="w-full h-full" />}
-              text="Rock — throw it to activate pods within range."
+              text={<>{getMessage("rockItem")} — {getMessage("rockItemDescription")}</>}
             />
             <RuleRow
               icon={<HoloIcon className="w-full h-full" />}
-              text="Holo Card — reveals all pod locations on the map."
+              text={<>{getMessage("holoItem")} — {getMessage("holoItemDescription")}</>}
             />
           </Section>
         </Dialog.Content>

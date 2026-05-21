@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import PlayerSetupDialog from ".";
+import { getMessageString } from "@/messages";
 
 const COLORS: `#${string}`[] = ["#00BCD4", "#8BC34A", "#F44336"];
 
@@ -46,7 +47,7 @@ describe("<PlayerSetupDialog />", () => {
   it("confirm button is enabled when name is filled", () => {
     renderSetup();
 
-    fireEvent.change(screen.getByLabelText("Name"), {
+    fireEvent.change(screen.getByLabelText(getMessageString("playerNameLabel")), {
       target: { value: "Kenny" },
     });
 
@@ -57,7 +58,7 @@ describe("<PlayerSetupDialog />", () => {
     const onSubmit = vi.fn();
     renderSetup(onSubmit);
 
-    fireEvent.change(screen.getByLabelText("Name"), {
+    fireEvent.change(screen.getByLabelText(getMessageString("playerNameLabel")), {
       target: { value: "Kenny" },
     });
     fireEvent.click(screen.getByRole("button", { name: /confirm/i }));
@@ -69,7 +70,7 @@ describe("<PlayerSetupDialog />", () => {
     const onSubmit = vi.fn();
     renderSetup(onSubmit);
 
-    fireEvent.change(screen.getByLabelText("Name"), {
+    fireEvent.change(screen.getByLabelText(getMessageString("playerNameLabel")), {
       target: { value: "Andres" },
     });
     fireEvent.click(screen.getAllByRole("radio")[1]);
@@ -82,7 +83,7 @@ describe("<PlayerSetupDialog />", () => {
     const onSubmit = vi.fn();
     renderSetup(onSubmit);
 
-    fireEvent.change(screen.getByLabelText("Name"), {
+    fireEvent.change(screen.getByLabelText(getMessageString("playerNameLabel")), {
       target: { value: "  Kenny  " },
     });
     fireEvent.click(screen.getByRole("button", { name: /confirm/i }));
@@ -94,7 +95,7 @@ describe("<PlayerSetupDialog />", () => {
     const onSubmit = vi.fn();
     renderSetup(onSubmit);
 
-    fireEvent.change(screen.getByLabelText("Name"), {
+    fireEvent.change(screen.getByLabelText(getMessageString("playerNameLabel")), {
       target: { value: "   " },
     });
     fireEvent.click(screen.getByRole("button", { name: /confirm/i }));

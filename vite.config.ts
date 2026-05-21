@@ -36,6 +36,7 @@ export default defineConfig(({ mode }) => ({
       "@utils": path.resolve(__dirname, "src/utils"),
       "@fixtures": path.resolve(__dirname, "src/test/fixtures"),
       "@test": path.resolve(__dirname, "src/test"),
+      "@": path.resolve(__dirname, "src/"),
     },
   },
 }));
