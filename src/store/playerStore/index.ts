@@ -53,8 +53,13 @@ function isMovingAllowed({
   const gameState = gameStore.getState();
   const boardState = boardStore.getState();
 
-  if (!player.stepsRemaining) return false;
-  if (gameState.stage !== TurnStage.moving) return false;
+  if (
+    !player.stepsRemaining ||
+    player.healthPoints <= 0 ||
+    gameState.stage !== TurnStage.moving
+  )
+    return false;
+
   if (boardState.buildingsMap.has(getCoordinateKey(nextCoordinate)))
     return false;
   if (
@@ -184,6 +189,7 @@ const usePlayersStore = create<PlayerState>((set, get) => ({
         ...updatedPlayer,
         healthPoints: updatedPlayer.healthPoints - podAtCoordinate.damage,
       };
+
       logState.addLog(logEntry.podActivated(player.name, podAtCoordinate.name));
       logState.addLog(
         logEntry.podDamagedPlayer({
@@ -195,6 +201,7 @@ const usePlayersStore = create<PlayerState>((set, get) => ({
 
       if (updatedPlayer.healthPoints <= 0) {
         logState.addLog(logEntry.playerEliminated({ playerName: player.name }));
+        updatedPlayer.stepsRemaining = 0;
       }
     }
 

@@ -176,7 +176,7 @@ function App() {
             ].join(" ")}
           />
           {winner ? (
-            <div className="whitespace-nowrap text-3xl text-amber-300 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface-element p-20 border-border rounded ring-2 ring-gray-500">
+            <div className="whitespace-nowrap text-3xl text-amber-300 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface-element p-20 border-2 border-border rounded focus:outline-none">
               {winner.name} reached the shelter and won the game
             </div>
           ) : null}

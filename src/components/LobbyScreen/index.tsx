@@ -1,5 +1,6 @@
 import { useState } from "react";
 import PlayerSetupDialog from "../PlayerSetupDialog";
+import RulesDialog from "../RulesDialog";
 import type { PlayerConfig } from "../../types";
 
 const MAX_PLAYERS = 4;
@@ -79,6 +80,8 @@ export default function LobbyScreen({
       >
         Start Game
       </button>
+
+      <RulesDialog />
 
       <PlayerSetupDialog
         key={String(isDialogOpen)}
