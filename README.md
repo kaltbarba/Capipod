@@ -1,75 +1,52 @@
-# React + TypeScript + Vite
+# CapiPOD
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A multiplayer board game for 2–4 players. Get to the shelter before everyone else to win.
 
-Currently, two official plugins are available:
+**[Play it here →](https://capipod.vercel.app)**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Screenshots
 
-## React Compiler
+![Lobby](docs/lobby.png)
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+![Board](docs/board.png)
 
-Note: This will impact Vite dev & build performances.
+## How to play
 
-## Expanding the ESLint configuration
+- Add 2–4 players, give each one a name and a color, then hit Start.
+- Roll the die at the start of your turn to see how many steps you get.
+- Move with the arrow keys, one cell at a time.
+- Pods are hidden around the board. If one gets activated, it deals damage every turn for a set number of turns.
+- <img src="https://raw.githubusercontent.com/kaltbarba/Capipod/main/src/assets/heart.svg" width="16" height="16" /> You start with 5 HP. Hit 0 and you're out.
+- Items you walk over get picked up automatically:
+  - **Health Potion** — heals 1 HP
+  - **Rock** — activates a nearby pod (within 2 cells)
+  - **Holo Card** — shows where all pods are
+- First player to reach the shelter wins.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Hit the **?** button on the lobby screen to see all the rules in-game.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+![Rules](docs/rules.png)
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Built with
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- [React 19](https://react.dev) + [TypeScript](https://www.typescriptlang.org)
+- [Vite](https://vite.dev)
+- [Zustand](https://zustand-demo.pmnd.rs)
+- [Tailwind CSS v4](https://tailwindcss.com)
+- [Radix UI](https://www.radix-ui.com)
+- [Vitest](https://vitest.dev) + [Testing Library](https://testing-library.com)
+
+## Run locally
+
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Open [http://localhost:5173](http://localhost:5173).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm test          # run tests
+npm run coverage  # coverage report
+npm run build     # production build
 ```
