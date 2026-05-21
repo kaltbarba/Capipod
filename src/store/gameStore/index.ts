@@ -1,11 +1,11 @@
 import { create } from "zustand";
 
-import { logEntry } from "../../utils";
+import { logEntry } from "@utils";
 
 import boardStore from "../boardStore";
 import logStore from "../logStore";
 
-import { TurnStage, type Player } from "../../types";
+import { TurnStage, type Player } from "@types";
 
 interface GameState {
   gameStarted: boolean;

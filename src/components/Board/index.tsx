@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import { getNextCoordinate, getCoordinateKey } from "../../utils";
+import { getNextCoordinate, getCoordinateKey } from "@utils";
 
 import {
   Direction,
@@ -8,9 +8,9 @@ import {
   type GameItem,
   type Coordinate,
   EffectType,
-} from "../../types";
+} from "@types";
 
-import { useBoardStore, useGameStore, usePlayersStore } from "../../store";
+import { useBoardStore, useGameStore, usePlayersStore } from "@store";
 
 import PortraitIcon from "../../assets/portrait.svg?react";
 import ShelterIcon from "../../assets/shelter.svg?react";

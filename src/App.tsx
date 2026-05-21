@@ -1,23 +1,23 @@
 import { useCallback, useEffect } from "react";
-import Board from "./components/Board";
-import Header from "./components/Header";
-import LogSection from "./components/LogSection";
-import TurnSection from "./components/TurnSection";
-import LobbyScreen from "./components/LobbyScreen";
-import type { PlayerConfig } from "./types";
+import Board from "@components/Board";
+import Header from "@components/Header";
+import LogSection from "@components/LogSection";
+import TurnSection from "@components/TurnSection";
+import LobbyScreen from "@components/LobbyScreen";
 
 import PodsData from "./data/pods";
 import { potionItem, rockItem, holoItem } from "./data/items";
 import BuildingsData from "./data/buildings";
 
-import { Direction, PodState } from "./types";
+import { Direction, PodState } from "@types";
+import type { PlayerConfig } from "@types";
 
-import { usePlayersStore, useBoardStore, useGameStore } from "./store";
+import { usePlayersStore, useBoardStore, useGameStore } from "@store";
 import {
   getRandomBorderCoordinates,
   getRandomCoordinates,
 } from "./utils/boardGenerator";
-import { getCoordinateKey } from "./utils";
+import { getCoordinateKey } from "@utils";
 
 import "./App.scss";
 

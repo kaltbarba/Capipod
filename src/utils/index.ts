@@ -1,7 +1,11 @@
-import type { Coordinate, CoordinateKey } from "../types";
-import { Direction } from "../types";
+import type { Coordinate, CoordinateKey } from "@types";
+import { Direction } from "@types";
 
 export * as logEntry from "./logEntry";
+export {
+  getRandomBorderCoordinates,
+  getRandomCoordinates,
+} from "./boardGenerator";
 
 export const getNextCoordinate = (
   coordinate: Coordinate,

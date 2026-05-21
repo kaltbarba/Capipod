@@ -1,5 +1,5 @@
 import { useRef, useEffect } from "react";
-import { useLogStore } from "../../store";
+import { useLogStore } from "@store";
 
 export default function LogSection() {
   const { logs } = useLogStore();

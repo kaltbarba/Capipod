@@ -1,9 +1,9 @@
 import { create } from "zustand";
-import { PodState } from "../../types";
-import type { Pod, Building, GameItem } from "../../types";
-import type { Coordinate, CoordinateKey } from "../../types";
+import { PodState } from "@types";
+import type { Pod, Building, GameItem } from "@types";
+import type { Coordinate, CoordinateKey } from "@types";
 
-import { getCoordinateKey } from "../../utils";
+import { getCoordinateKey } from "@utils";
 
 interface BoardState {
   size: number;
