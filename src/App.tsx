@@ -11,6 +11,7 @@ import { potionItem, rockItem, holoItem } from "./data/items";
 import BuildingsData from "./data/buildings";
 
 import { Direction, PodState, TurnStage } from "@types";
+import { getMessage } from "@/messages";
 import type { PlayerConfig } from "@types";
 
 import { usePlayersStore, useBoardStore, useGameStore, useLogStore } from "@store";
@@ -187,10 +188,10 @@ function App() {
             <section className="text-amber-300 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface-element p-20 border-2 border-border rounded flex flex-col items-center gap-6">
               <p className="text-3xl whitespace-nowrap">
                 {winner
-                  ? `${winner.name} reached the shelter and won the game`
-                  : "All players were eliminated"}
+                  ? getMessage("gameEndedWithWinner", { name: winner.name })
+                  : getMessage("gameEndedAllPlayersEliminated")}
               </p>
-              <Button onClick={onRestart}>Play Again</Button>
+              <Button onClick={onRestart}>{getMessage("playAgain")}</Button>
             </section>
           ) : null}
         </div>

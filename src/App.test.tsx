@@ -5,6 +5,7 @@ import { usePlayersStore, useBoardStore, useGameStore } from "@store";
 import { player } from "@fixtures";
 import { TurnStage } from "@types";
 import { renderWithProviders } from "@test";
+import { getMessageString } from "@/messages";
 
 describe("<App />", () => {
   it("renders lobby on initial load", () => {
@@ -82,7 +83,7 @@ describe("<App />", () => {
     render(<App />);
 
     expect(
-      screen.getByText(`${player.name} reached the shelter and won the game`),
+      screen.getByText(getMessageString("gameEndedWithWinner", { name: player.name })),
     ).toBeInTheDocument();
   });
 
@@ -91,7 +92,7 @@ describe("<App />", () => {
 
     render(<App />);
 
-    expect(screen.getByText("All players were eliminated")).toBeInTheDocument();
+    expect(screen.getByText(getMessageString("gameEndedAllPlayersEliminated"))).toBeInTheDocument();
   });
 
   it("shows Play Again button in the game-over overlay", () => {

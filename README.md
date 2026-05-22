@@ -36,6 +36,10 @@ Hit the **?** button on the lobby screen to see all the rules in-game.
 - [Radix UI](https://www.radix-ui.com)
 - [Vitest](https://vitest.dev) + [Testing Library](https://testing-library.com)
 
+## Inspiration
+
+Based on the Capitol infiltration sequence from *The Hunger Games: Mockingjay Part 2*, where a squad navigates a city rigged with deadly pods to reach President Snow's mansion. The turn-based structure was inspired by *Mario Party*.
+
 ## Run locally
 
 ```bash

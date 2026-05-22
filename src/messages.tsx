@@ -55,6 +55,11 @@ export const messages = {
   gameLog: "Game Log",
   noMessages: "No messages",
 
+  gameEndedWithWinner: ({ name }: Record<string, ReactNode>) =>
+    `${name} reached the shelter and won the game`,
+  gameEndedAllPlayersEliminated: "All players were eliminated",
+  playAgain: "Play Again",
+
   stepsRemaining: ({ steps }: Record<string, ReactNode>) =>
     `${steps} steps remaining`,
   rollDie: "Roll the die to start your turn",

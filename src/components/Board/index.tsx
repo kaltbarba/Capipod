@@ -43,7 +43,7 @@ export default function Board({
     [currentPlayerIndex, players],
   );
 
-  const isDirectionBlocked = useMemo(() => {
+  const directionBlocked = useMemo(() => {
     const blocked = new Set<Direction>();
     if (!players[currentPlayerIndex]) return blocked;
 
@@ -160,9 +160,8 @@ export default function Board({
               }
             : {};
 
-          const podTooltipVisible =
+          const isPodTooltipVisible =
             pod && (pod.state !== PodState.idle || podsRevealed);
-
 
           return (
             <div
@@ -175,7 +174,9 @@ export default function Board({
               className={[
                 "min-w-0 min-h-0 flex justify-center items-center board-cell relative",
                 building ? "building" : "",
-                currentPlayerKey === getCoordinateKey({ x, y }) ? "current-player" : "",
+                currentPlayerKey === getCoordinateKey({ x, y })
+                  ? "current-player"
+                  : "",
                 podClass,
                 selectedItem?.category === ItemCategory.rock &&
                 isSelectedItemThrowableAt.has(getCoordinateKey({ x, y })) &&
@@ -204,22 +205,22 @@ export default function Board({
                 stage === TurnStage.moving &&
                 (player?.stepsRemaining ?? 0) > 0 && (
                   <>
-                    {!isDirectionBlocked.has(Direction.up) && (
+                    {!directionBlocked.has(Direction.up) && (
                       <span className="move-arrow absolute left-1/2 -translate-x-1/2 -top-8 text-white text-xl font-bold">
                         &uarr;
                       </span>
                     )}
-                    {!isDirectionBlocked.has(Direction.down) && (
+                    {!directionBlocked.has(Direction.down) && (
                       <span className="move-arrow absolute left-1/2 -translate-x-1/2 -bottom-8 text-white text-xl font-bold">
                         &darr;
                       </span>
                     )}
-                    {!isDirectionBlocked.has(Direction.left) && (
+                    {!directionBlocked.has(Direction.left) && (
                       <span className="move-arrow absolute top-1/2 -translate-y-1/2 -left-8 text-white text-xl font-bold">
                         &larr;
                       </span>
                     )}
-                    {!isDirectionBlocked.has(Direction.right) && (
+                    {!directionBlocked.has(Direction.right) && (
                       <span className="move-arrow absolute top-1/2 -translate-y-1/2 -right-8 text-white text-xl font-bold">
                         &rarr;
                       </span>
@@ -227,7 +228,7 @@ export default function Board({
                   </>
                 )}
 
-              {podTooltipVisible ? (
+              {isPodTooltipVisible ? (
                 <Tooltip.Root>
                   <Tooltip.Trigger
                     className="absolute inset-0 cursor-[inherit]"
