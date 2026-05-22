@@ -13,6 +13,7 @@ import {
 } from "@types";
 
 import { useBoardStore, useGameStore, usePlayersStore } from "@store";
+import { getMessage } from "@/messages";
 
 import PortraitIcon from "../../assets/portrait.svg?react";
 import ShelterIcon from "../../assets/shelter.svg?react";
@@ -242,13 +243,20 @@ export default function Board({
                       className="bg-background border border-border rounded px-3 py-2 text-content text-sm z-50 shadow-lg"
                     >
                       <p className="font-semibold mb-1">{pod.name}</p>
-                      <div className="flex items-center gap-1">
-                        <DamageIcon className="w-4 h-4" />
-                        <span>{pod.damage}</span>
-                        <DurationIcon className="w-4 h-4 ml-2" />
-                        <span>
-                          {pod.activeTurnsRemaining}/{pod.duration}
-                        </span>
+                      <div className="flex flex-col gap-1">
+                        <div className="flex items-center gap-1">
+                          <DamageIcon className="w-4 h-4" />
+                          <span>{getMessage("damageLabel")}: {pod.damage}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <DurationIcon className="w-4 h-4" />
+                          <span>
+                            {getMessage("durationLabel")}:{" "}
+                            {pod.state === PodState.active
+                              ? `${pod.activeTurnsRemaining}/${pod.duration}`
+                              : pod.duration}
+                          </span>
+                        </div>
                       </div>
                     </Tooltip.Content>
                   </Tooltip.Portal>

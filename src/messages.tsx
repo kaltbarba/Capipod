@@ -52,6 +52,9 @@ export const messages = {
   playerColorLabel: "Color",
   confirm: "Confirm",
 
+  damageLabel: "Damage",
+  durationLabel: "Duration",
+
   gameLog: "Game Log",
   noMessages: "No messages",
 
