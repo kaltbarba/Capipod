@@ -40,16 +40,18 @@ export default function ItemButton({
           ) : null}
         </button>
       </Tooltip.Trigger>
-      <Tooltip.Portal>
-        <Tooltip.Content
-          side="top"
-          sideOffset={6}
-          className="bg-background border border-border rounded px-3 py-2 text-content text-sm z-50 shadow-lg"
-        >
-          <p className="font-semibold">{label}</p>
-          <p className="text-content/80">{description}</p>
-        </Tooltip.Content>
-      </Tooltip.Portal>
+      {quantity > 0 && (
+        <Tooltip.Portal>
+          <Tooltip.Content
+            side="top"
+            sideOffset={6}
+            className="bg-background border border-border rounded px-3 py-2 text-content text-sm z-50 shadow-lg"
+          >
+            <p className="font-semibold">{label}</p>
+            <p className="text-content/80">{description}</p>
+          </Tooltip.Content>
+        </Tooltip.Portal>
+      )}
     </Tooltip.Root>
   );
 }
