@@ -3,7 +3,7 @@ import DieIcon from "../../assets/die.svg?react";
 import { TurnStage } from "@types";
 import { usePlayersStore, useGameStore } from "@store";
 import Button from "@components/Button";
-import { getMessage } from "@/messages";
+import { getMessage, getMessageString } from "@/messages";
 
 export default function TurnSection() {
   const { currentPlayerIndex, stage } = useGameStore();
@@ -35,7 +35,7 @@ export default function TurnSection() {
             ? "aria-disabled:opacity-30 aria-disabled:cursor-not-allowed"
             : "cursor-pointer",
         ].join(" ")}
-        aria-label={getMessage("rollDie")}
+        aria-label={getMessageString("rollDie")}
         aria-describedby="turn-status"
         aria-disabled={
           stage === TurnStage.end ||

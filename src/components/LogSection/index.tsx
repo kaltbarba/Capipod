@@ -1,6 +1,6 @@
 import { useRef, useEffect } from "react";
 import { useLogStore } from "@store";
-import { getMessage } from "@/messages";
+import { getMessage, getMessageString } from "@/messages";
 
 export default function LogSection() {
   const { logs } = useLogStore();
@@ -16,7 +16,7 @@ export default function LogSection() {
       <div
         ref={logRef}
         role="log"
-        aria-label={getMessage("gameLog")}
+        aria-label={getMessageString("gameLog")}
         tabIndex={0}
         className="border rounded border-border min-h-0 flex flex-col px-2 overflow-y-auto focus:outline-none focus:ring-1 focus:ring-gray-500"
       >
