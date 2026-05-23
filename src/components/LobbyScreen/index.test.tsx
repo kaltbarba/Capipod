@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { screen, fireEvent } from "@testing-library/react";
 import LobbyScreen from ".";
 import { getMessageString } from "@/messages";
+import { renderWithProviders } from "@test";
 
 function addPlayer(name: string) {
   fireEvent.click(screen.getByText(getMessageString("addPlayer")));
@@ -11,19 +12,21 @@ function addPlayer(name: string) {
 
 describe("<LobbyScreen />", () => {
   it("renders title", () => {
-    render(<LobbyScreen onStart={vi.fn()} />);
+    renderWithProviders(<LobbyScreen onStart={vi.fn()} />);
 
     expect(screen.getByText(getMessageString("appName"))).toBeInTheDocument();
   });
 
-  it("start game button is disabled with fewer than 2 players", () => {
-    render(<LobbyScreen onStart={vi.fn()} />);
+  it("shows error when start game clicked with fewer than 2 players", () => {
+    renderWithProviders(<LobbyScreen onStart={vi.fn()} />);
 
-    expect(screen.getByRole("button", { name: /start game/i })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+
+    expect(screen.getByRole("alert")).toBeInTheDocument();
   });
 
   it("add player button opens the setup dialog", () => {
-    render(<LobbyScreen onStart={vi.fn()} />);
+    renderWithProviders(<LobbyScreen onStart={vi.fn()} />);
 
     fireEvent.click(screen.getByText(getMessageString("addPlayer")));
 
@@ -31,26 +34,21 @@ describe("<LobbyScreen />", () => {
   });
 
   it("added player appears in the list", () => {
-    render(<LobbyScreen onStart={vi.fn()} />);
+    renderWithProviders(<LobbyScreen onStart={vi.fn()} />);
 
     addPlayer("Kenny");
 
     expect(screen.getByText("Kenny")).toBeInTheDocument();
   });
 
-  it("start game button is enabled with 2 players", () => {
-    render(<LobbyScreen onStart={vi.fn()} />);
+  it("start game button is always enabled", () => {
+    renderWithProviders(<LobbyScreen onStart={vi.fn()} />);
 
-    addPlayer("Kenny");
-    addPlayer("Andres");
-
-    expect(
-      screen.getByRole("button", { name: /start game/i }),
-    ).not.toBeDisabled();
+    expect(screen.getByRole("button", { name: /start game/i })).not.toHaveAttribute("aria-disabled");
   });
 
   it("hides add player button when max players reached", () => {
-    render(<LobbyScreen onStart={vi.fn()} />);
+    renderWithProviders(<LobbyScreen onStart={vi.fn()} />);
 
     addPlayer("Player 1");
     addPlayer("Player 2");
@@ -61,7 +59,7 @@ describe("<LobbyScreen />", () => {
   });
 
   it("removes a player when remove button is clicked", () => {
-    render(<LobbyScreen onStart={vi.fn()} />);
+    renderWithProviders(<LobbyScreen onStart={vi.fn()} />);
 
     addPlayer("Kenny");
     fireEvent.click(screen.getByRole("button", { name: /remove/i }));
@@ -71,7 +69,7 @@ describe("<LobbyScreen />", () => {
 
   it("calls onStart with configured players", () => {
     const onStart = vi.fn();
-    render(<LobbyScreen onStart={onStart} />);
+    renderWithProviders(<LobbyScreen onStart={onStart} />);
 
     addPlayer("Kenny");
     addPlayer("Andres");

@@ -27,7 +27,7 @@ describe("<App />", () => {
 
     renderWithProviders(<App />);
 
-    fireEvent.keyDown(window, { key: "ArrowDown" });
+    fireEvent.keyDown(screen.getByRole("application"), { key: "ArrowDown" });
 
     expect(usePlayersStore.getState().players[0].coordinate.y).toBe(1);
   });
@@ -38,7 +38,7 @@ describe("<App />", () => {
 
     renderWithProviders(<App />);
 
-    fireEvent.keyDown(window, { key: "ArrowRight" });
+    fireEvent.keyDown(screen.getByRole("application"), { key: "ArrowRight" });
 
     expect(usePlayersStore.getState().players[0].coordinate.x).toBe(1);
   });
@@ -53,7 +53,7 @@ describe("<App />", () => {
 
     renderWithProviders(<App />);
 
-    fireEvent.keyDown(window, { key: "ArrowUp" });
+    fireEvent.keyDown(screen.getByRole("application"), { key: "ArrowUp" });
 
     expect(usePlayersStore.getState().players[0].coordinate.y).toBe(0);
   });
@@ -68,7 +68,7 @@ describe("<App />", () => {
 
     renderWithProviders(<App />);
 
-    fireEvent.keyDown(window, { key: "ArrowLeft" });
+    fireEvent.keyDown(screen.getByRole("application"), { key: "ArrowLeft" });
 
     expect(usePlayersStore.getState().players[0].coordinate.x).toBe(0);
   });

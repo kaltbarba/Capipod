@@ -62,7 +62,7 @@ describe("<ItemButton />", () => {
       />,
     );
     const button = screen.getByRole("button");
-    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("aria-disabled", "true");
     fireEvent.click(button);
     expect(onClick).not.toHaveBeenCalled();
   });

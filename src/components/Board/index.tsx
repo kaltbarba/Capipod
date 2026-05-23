@@ -33,8 +33,14 @@ export default function Board({
   const { buildingsMap, podsMap, shelterCoordinate, itemsMap } =
     useBoardStore();
   const { podsRevealed, currentPlayerIndex, stage } = useGameStore();
-  const { players, playersMap, selectedItem, consumeItem, setSelectedItem, movePlayer } =
-    usePlayersStore();
+  const {
+    players,
+    playersMap,
+    selectedItem,
+    consumeItem,
+    setSelectedItem,
+    movePlayer,
+  } = usePlayersStore();
 
   const currentPlayerKey = useMemo(
     () =>
@@ -106,13 +112,13 @@ export default function Board({
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      const directionMap: Partial<Record<string, Direction>> = {
+      const directionMap = {
         ArrowUp: Direction.up,
         ArrowDown: Direction.down,
         ArrowLeft: Direction.left,
         ArrowRight: Direction.right,
       };
-      const direction = directionMap[e.key];
+      const direction = directionMap[e.key as keyof typeof directionMap];
       if (!direction) return;
       e.preventDefault();
       movePlayer({ player: players[currentPlayerIndex], direction });
@@ -142,7 +148,9 @@ export default function Board({
         <button
           className={`move-arrow absolute ${positionClass} text-white text-xl font-bold cursor-pointer pointer-events-auto`}
           aria-label={direction}
-          onClick={() => movePlayer({ player: players[currentPlayerIndex], direction })}
+          onClick={() =>
+            movePlayer({ player: players[currentPlayerIndex], direction })
+          }
         >
           {arrow}
         </button>
@@ -189,119 +197,123 @@ export default function Board({
           gridTemplateRows: `repeat(${size}, 1fr)`,
         }}
       >
-      {Array.from({ length: size }, (_, y) =>
-        Array.from({ length: size }, (_, x) => {
-          // [REFACTOR]
-          const pod = podsMap.get(`${x},${y}`);
-          const building = buildingsMap.get(`${x},${y}`);
-          const player = playersMap.get(`${x},${y}`);
-          const item = itemsMap.get(`${x},${y}`);
+        {Array.from({ length: size }, (_, y) =>
+          Array.from({ length: size }, (_, x) => {
+            // [REFACTOR]
+            const pod = podsMap.get(`${x},${y}`);
+            const building = buildingsMap.get(`${x},${y}`);
+            const player = playersMap.get(`${x},${y}`);
+            const item = itemsMap.get(`${x},${y}`);
 
-          const podClass = pod
-            ? pod.state !== PodState.idle || podsRevealed
-              ? pod.state
-              : ""
-            : "";
+            const podClass = pod
+              ? pod.state !== PodState.idle || podsRevealed
+                ? pod.state
+                : ""
+              : "";
 
-          const internalBorder = building
-            ? {
-                borderTopColor:
-                  buildingsMap.get(`${x},${y - 1}`) === building
-                    ? "transparent"
-                    : undefined,
-                borderBottomColor:
-                  buildingsMap.get(`${x},${y + 1}`) === building
-                    ? "transparent"
-                    : undefined,
-                borderLeftColor:
-                  buildingsMap.get(`${x - 1},${y}`) === building
-                    ? "transparent"
-                    : undefined,
-                borderRightColor:
-                  buildingsMap.get(`${x + 1},${y}`) === building
-                    ? "transparent"
-                    : undefined,
-              }
-            : {};
+            const internalBorder = building
+              ? {
+                  borderTopColor:
+                    buildingsMap.get(`${x},${y - 1}`) === building
+                      ? "transparent"
+                      : undefined,
+                  borderBottomColor:
+                    buildingsMap.get(`${x},${y + 1}`) === building
+                      ? "transparent"
+                      : undefined,
+                  borderLeftColor:
+                    buildingsMap.get(`${x - 1},${y}`) === building
+                      ? "transparent"
+                      : undefined,
+                  borderRightColor:
+                    buildingsMap.get(`${x + 1},${y}`) === building
+                      ? "transparent"
+                      : undefined,
+                }
+              : {};
 
-          const isPodTooltipVisible =
-            pod && (pod.state !== PodState.idle || podsRevealed);
+            const isPodTooltipVisible =
+              pod && (pod.state !== PodState.idle || podsRevealed);
 
-          return (
-            <div
-              key={`${x},${y}`}
-              style={{
-                backgroundColor:
-                  player && player.healthPoints > 0 ? player.color : undefined,
-                ...internalBorder,
-              }}
-              className={[
-                "min-w-0 min-h-0 flex justify-center items-center board-cell relative",
-                building ? "building" : "",
-                currentPlayerKey === getCoordinateKey({ x, y })
-                  ? "current-player"
-                  : "",
-                podClass,
-                selectedItem?.category === ItemCategory.rock &&
-                isSelectedItemThrowableAt.has(getCoordinateKey({ x, y })) &&
-                !building
-                  ? "selection-highlight cursor-pointer"
-                  : "",
-              ].join(" ")}
-              onClick={() =>
-                onClickCell({ item: selectedItem, coordinate: { x, y } })
-              }
-            >
-              {player && <PortraitIcon className="w-full h-full" />}
+            return (
+              <div
+                key={`${x},${y}`}
+                style={{
+                  backgroundColor:
+                    player && player.healthPoints > 0
+                      ? player.color
+                      : undefined,
+                  ...internalBorder,
+                }}
+                className={[
+                  "min-w-0 min-h-0 flex justify-center items-center board-cell relative",
+                  building ? "building" : "",
+                  currentPlayerKey === getCoordinateKey({ x, y })
+                    ? "current-player"
+                    : "",
+                  podClass,
+                  selectedItem?.category === ItemCategory.rock &&
+                  isSelectedItemThrowableAt.has(getCoordinateKey({ x, y })) &&
+                  !building
+                    ? "selection-highlight cursor-pointer"
+                    : "",
+                ].join(" ")}
+                onClick={() =>
+                  onClickCell({ item: selectedItem, coordinate: { x, y } })
+                }
+              >
+                {player && <PortraitIcon className="w-full h-full" />}
 
-              {pod?.state === PodState.active &&
-                pod.activeTurnsRemaining > 0 && (
-                  <DurationIcon className="w-full h-full" />
+                {pod?.state === PodState.active &&
+                  pod.activeTurnsRemaining > 0 && (
+                    <DurationIcon className="w-full h-full" />
+                  )}
+
+                {item ? <ItemIcon className="w-full h-full" /> : null}
+
+                {x === shelterCoordinate.x && y === shelterCoordinate.y && (
+                  <ShelterIcon className="w-full h-full" />
                 )}
 
-              {item ? <ItemIcon className="w-full h-full" /> : null}
-
-              {x === shelterCoordinate.x && y === shelterCoordinate.y && (
-                <ShelterIcon className="w-full h-full" />
-              )}
-
-              {isPodTooltipVisible ? (
-                <Tooltip.Root>
-                  <Tooltip.Trigger
-                    className="absolute inset-0 cursor-[inherit]"
-                    aria-label={pod.name}
-                    tabIndex={-1}
-                  />
-                  <Tooltip.Portal>
-                    <Tooltip.Content
-                      side="top"
-                      sideOffset={6}
-                      className="bg-background border border-border rounded px-3 py-2 text-content text-sm z-50 shadow-lg"
-                    >
-                      <p className="font-semibold mb-1">{pod.name}</p>
-                      <div className="flex flex-col gap-1">
-                        <div className="flex items-center gap-1">
-                          <DamageIcon className="w-6 h-6" />
-                          <span>{getMessage("damageLabel")}: {pod.damage}</span>
+                {isPodTooltipVisible ? (
+                  <Tooltip.Root>
+                    <Tooltip.Trigger
+                      className="absolute inset-0 cursor-[inherit]"
+                      aria-label={pod.name}
+                      tabIndex={-1}
+                    />
+                    <Tooltip.Portal>
+                      <Tooltip.Content
+                        side="top"
+                        sideOffset={6}
+                        className="bg-background border border-border rounded px-3 py-2 text-content text-sm z-50 shadow-lg"
+                      >
+                        <p className="font-semibold mb-1">{pod.name}</p>
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center gap-1">
+                            <DamageIcon className="w-6 h-6" />
+                            <span>
+                              {getMessage("damageLabel")}: {pod.damage}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <DurationIcon className="w-6 h-6" />
+                            <span>
+                              {getMessage("durationLabel")}:{" "}
+                              {pod.state === PodState.active
+                                ? `${pod.activeTurnsRemaining}/${pod.duration}`
+                                : pod.duration}
+                            </span>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-1">
-                          <DurationIcon className="w-6 h-6" />
-                          <span>
-                            {getMessage("durationLabel")}:{" "}
-                            {pod.state === PodState.active
-                              ? `${pod.activeTurnsRemaining}/${pod.duration}`
-                              : pod.duration}
-                          </span>
-                        </div>
-                      </div>
-                    </Tooltip.Content>
-                  </Tooltip.Portal>
-                </Tooltip.Root>
-              ) : null}
-            </div>
-          );
-        }),
-      )}
+                      </Tooltip.Content>
+                    </Tooltip.Portal>
+                  </Tooltip.Root>
+                ) : null}
+              </div>
+            );
+          }),
+        )}
       </div>
 
       {showArrows && currentPlayer && (
