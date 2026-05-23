@@ -179,6 +179,7 @@ export default function Board({
     <div className={`relative board-container ${className}`}>
       <div
         ref={boardRef}
+        role="application"
         tabIndex={0}
         aria-label={getMessageString("board")}
         onKeyDown={handleKeyDown}
