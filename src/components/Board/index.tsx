@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { getNextCoordinate, getCoordinateKey } from "@utils";
 
@@ -13,7 +13,7 @@ import {
 } from "@types";
 
 import { useBoardStore, useGameStore, usePlayersStore } from "@store";
-import { getMessage } from "@/messages";
+import { getMessage, getMessageString } from "@/messages";
 
 import PortraitIcon from "../../assets/portrait.svg?react";
 import ShelterIcon from "../../assets/shelter.svg?react";
@@ -33,7 +33,7 @@ export default function Board({
   const { buildingsMap, podsMap, shelterCoordinate, itemsMap } =
     useBoardStore();
   const { podsRevealed, currentPlayerIndex, stage } = useGameStore();
-  const { players, playersMap, selectedItem, consumeItem, setSelectedItem } =
+  const { players, playersMap, selectedItem, consumeItem, setSelectedItem, movePlayer } =
     usePlayersStore();
 
   const currentPlayerKey = useMemo(
@@ -98,6 +98,59 @@ export default function Board({
     return highlightedCoordinates;
   }, [players, selectedItem, currentPlayerIndex, buildingsMap]);
 
+  const boardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (stage === TurnStage.moving) boardRef.current?.focus();
+  }, [stage]);
+
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      const directionMap: Partial<Record<string, Direction>> = {
+        ArrowUp: Direction.up,
+        ArrowDown: Direction.down,
+        ArrowLeft: Direction.left,
+        ArrowRight: Direction.right,
+      };
+      const direction = directionMap[e.key];
+      if (!direction) return;
+      e.preventDefault();
+      movePlayer({ player: players[currentPlayerIndex], direction });
+    },
+    [movePlayer, players, currentPlayerIndex],
+  );
+
+  const getArrowButton = useCallback(
+    (direction: Direction) => {
+      if (directionBlocked.has(direction)) return null;
+
+      const positionClass = {
+        [Direction.up]: "left-1/2 -translate-x-1/2 -top-8",
+        [Direction.down]: "left-1/2 -translate-x-1/2 -bottom-8",
+        [Direction.left]: "top-1/2 -translate-y-1/2 -left-8",
+        [Direction.right]: "top-1/2 -translate-y-1/2 -right-8",
+      }[direction];
+
+      const arrow = {
+        [Direction.up]: <>&uarr;</>,
+        [Direction.down]: <>&darr;</>,
+        [Direction.left]: <>&larr;</>,
+        [Direction.right]: <>&rarr;</>,
+      }[direction];
+
+      return (
+        <button
+          className={`move-arrow absolute ${positionClass} text-white text-xl font-bold cursor-pointer pointer-events-auto`}
+          aria-label={direction}
+          onClick={() => movePlayer({ player: players[currentPlayerIndex], direction })}
+        >
+          {arrow}
+        </button>
+      );
+    },
+    [directionBlocked, movePlayer, players, currentPlayerIndex],
+  );
+
   const onClickCell = useCallback(
     ({
       item,
@@ -118,14 +171,23 @@ export default function Board({
     [consumeItem, currentPlayerIndex, players, setSelectedItem],
   );
 
+  const currentPlayer = players[currentPlayerIndex];
+  const showArrows =
+    stage === TurnStage.moving && (currentPlayer?.stepsRemaining ?? 0) > 0;
+
   return (
-    <div
-      className={`grid board-container ${className}`}
-      style={{
-        gridTemplateColumns: `repeat(${size}, 1fr)`,
-        gridTemplateRows: `repeat(${size}, 1fr)`,
-      }}
-    >
+    <div className={`relative board-container ${className}`}>
+      <div
+        ref={boardRef}
+        tabIndex={0}
+        aria-label={getMessageString("board")}
+        onKeyDown={handleKeyDown}
+        className="grid absolute inset-0 focus:outline-none"
+        style={{
+          gridTemplateColumns: `repeat(${size}, 1fr)`,
+          gridTemplateRows: `repeat(${size}, 1fr)`,
+        }}
+      >
       {Array.from({ length: size }, (_, y) =>
         Array.from({ length: size }, (_, x) => {
           // [REFACTOR]
@@ -202,33 +264,6 @@ export default function Board({
                 <ShelterIcon className="w-full h-full" />
               )}
 
-              {currentPlayerKey === getCoordinateKey({ x, y }) &&
-                stage === TurnStage.moving &&
-                (player?.stepsRemaining ?? 0) > 0 && (
-                  <>
-                    {!directionBlocked.has(Direction.up) && (
-                      <span className="move-arrow absolute left-1/2 -translate-x-1/2 -top-8 text-white text-xl font-bold">
-                        &uarr;
-                      </span>
-                    )}
-                    {!directionBlocked.has(Direction.down) && (
-                      <span className="move-arrow absolute left-1/2 -translate-x-1/2 -bottom-8 text-white text-xl font-bold">
-                        &darr;
-                      </span>
-                    )}
-                    {!directionBlocked.has(Direction.left) && (
-                      <span className="move-arrow absolute top-1/2 -translate-y-1/2 -left-8 text-white text-xl font-bold">
-                        &larr;
-                      </span>
-                    )}
-                    {!directionBlocked.has(Direction.right) && (
-                      <span className="move-arrow absolute top-1/2 -translate-y-1/2 -right-8 text-white text-xl font-bold">
-                        &rarr;
-                      </span>
-                    )}
-                  </>
-                )}
-
               {isPodTooltipVisible ? (
                 <Tooltip.Root>
                   <Tooltip.Trigger
@@ -245,11 +280,11 @@ export default function Board({
                       <p className="font-semibold mb-1">{pod.name}</p>
                       <div className="flex flex-col gap-1">
                         <div className="flex items-center gap-1">
-                          <DamageIcon className="w-4 h-4" />
+                          <DamageIcon className="w-6 h-6" />
                           <span>{getMessage("damageLabel")}: {pod.damage}</span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <DurationIcon className="w-4 h-4" />
+                          <DurationIcon className="w-6 h-6" />
                           <span>
                             {getMessage("durationLabel")}:{" "}
                             {pod.state === PodState.active
@@ -265,6 +300,26 @@ export default function Board({
             </div>
           );
         }),
+      )}
+      </div>
+
+      {showArrows && currentPlayer && (
+        <div className="absolute inset-0 pointer-events-none">
+          <div
+            className="absolute"
+            style={{
+              left: `calc(${currentPlayer.coordinate.x} / ${size} * 100%)`,
+              top: `calc(${currentPlayer.coordinate.y} / ${size} * 100%)`,
+              width: `calc(100% / ${size})`,
+              height: `calc(100% / ${size})`,
+            }}
+          >
+            {getArrowButton(Direction.up)}
+            {getArrowButton(Direction.down)}
+            {getArrowButton(Direction.left)}
+            {getArrowButton(Direction.right)}
+          </div>
+        </div>
       )}
     </div>
   );

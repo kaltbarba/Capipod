@@ -48,7 +48,7 @@ export default function PlayerCard({ player }: { player: Player }) {
         player.healthPoints <= 0
           ? "opacity-30 grayscale"
           : !isPlayerTurn
-            ? "opacity-50"
+            ? "opacity-60"
             : "",
       ].join(" ")}
       style={{ borderColor: player.color }}
@@ -75,7 +75,7 @@ export default function PlayerCard({ player }: { player: Player }) {
         <ItemButton
           quantity={potionItems.length}
           iconComponent={PotionIcon}
-          disabled={Boolean(stage === TurnStage.end || !isPlayerTurn)}
+          isDisabled={Boolean(stage === TurnStage.end || !isPlayerTurn)}
           label={getMessage("potionItem")}
           description={getMessage("potionItemDescription")}
           onClick={() =>
@@ -87,7 +87,7 @@ export default function PlayerCard({ player }: { player: Player }) {
         <ItemButton
           quantity={rockItems.length}
           iconComponent={RockIcon}
-          disabled={Boolean(stage === TurnStage.end || !isPlayerTurn)}
+          isDisabled={Boolean(stage === TurnStage.end || !isPlayerTurn)}
           label={getMessage("rockItem")}
           description={getMessage("rockItemDescription")}
           onClick={() =>
@@ -98,7 +98,7 @@ export default function PlayerCard({ player }: { player: Player }) {
         <ItemButton
           quantity={holoItems.length}
           iconComponent={HoloIcon}
-          disabled={Boolean(stage === TurnStage.end || !isPlayerTurn)}
+          isDisabled={Boolean(stage === TurnStage.end || !isPlayerTurn)}
           label={getMessage("holoItem")}
           description={getMessage("holoItemDescription")}
           onClick={() =>

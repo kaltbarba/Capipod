@@ -10,6 +10,7 @@ export const messages = {
   addPlayer: "+ Add Player",
   removePlayer: "Remove",
   startGame: "Start Game",
+  minPlayersRequired: "You need at least 2 players to start.",
   playerSetup: ({ number }: Record<string, ReactNode>) =>
     `Player ${number} Setup`,
 
@@ -40,6 +41,8 @@ export const messages = {
   ),
 
   items: "Items",
+  itemsOnBoard: "Items on the board appear as",
+  itemsOnBoardSuffix: "Walk over them to pick them up.",
   potionItem: "Health Potion",
   potionItemDescription: "Heals 1 HP",
   rockItem: "Rock",
@@ -47,6 +50,7 @@ export const messages = {
   holoItem: "Holo Card",
   holoItemDescription: "Reveals all pods on the board",
 
+  playerNameRequired: "Please enter a name before confirming.",
   playerNameLabel: "Name",
   playerNamePlaceholder: "Enter your name",
   playerColorLabel: "Color",
@@ -55,6 +59,7 @@ export const messages = {
   damageLabel: "Damage",
   durationLabel: "Duration",
 
+  board: "Game Board",
   gameLog: "Game Log",
   noMessages: "No messages",
 

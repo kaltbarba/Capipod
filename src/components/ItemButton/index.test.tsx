@@ -9,7 +9,7 @@ describe("<ItemButton />", () => {
     renderWithProviders(
       <ItemButton
         quantity={0}
-        disabled={false}
+        isDisabled={false}
         label="Test item"
         description="This is a test item"
         onClick={() => {}}
@@ -23,7 +23,7 @@ describe("<ItemButton />", () => {
     renderWithProviders(
       <ItemButton
         quantity={3}
-        disabled={false}
+        isDisabled={false}
         label="Test item"
         description="This is a test item"
         onClick={() => {}}
@@ -38,7 +38,7 @@ describe("<ItemButton />", () => {
     renderWithProviders(
       <ItemButton
         quantity={1}
-        disabled={false}
+        isDisabled={false}
         onClick={onClick}
         label="Test item"
         description="This is a test item"
@@ -54,7 +54,7 @@ describe("<ItemButton />", () => {
     renderWithProviders(
       <ItemButton
         quantity={1}
-        disabled={true}
+        isDisabled={true}
         onClick={onClick}
         label="Test item"
         description="This is a test item"
