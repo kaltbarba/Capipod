@@ -29,7 +29,7 @@ describe("<PlayerCard />", () => {
 
     const { container } = renderWithProviders(<PlayerCard player={player} />);
 
-    expect(container.firstChild).toHaveClass("opacity-50");
+    expect(container.firstChild).toHaveClass("opacity-60");
   });
 
   it("shows potion count when player has potions", () => {
@@ -50,8 +50,8 @@ describe("<PlayerCard />", () => {
     renderWithProviders(<PlayerCard player={playerWithItems} />);
 
     const buttons = screen.getAllByRole("button");
-    expect(buttons[0]).toBeDisabled();
-    expect(buttons[1]).toBeDisabled();
+    expect(buttons[0]).toHaveAttribute("aria-disabled", "true");
+    expect(buttons[1]).toHaveAttribute("aria-disabled", "true");
   });
 
   it("consuming potion removes it from inventory", () => {

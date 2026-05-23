@@ -10,7 +10,7 @@ import PodsData from "./data/pods";
 import { potionItem, rockItem, holoItem } from "./data/items";
 import BuildingsData from "./data/buildings";
 
-import { Direction, PodState, TurnStage } from "@types";
+import { PodState, TurnStage } from "@types";
 import { getMessage } from "@/messages";
 import type { PlayerConfig } from "@types";
 
@@ -133,39 +133,6 @@ function App() {
     onGameStart(playerConfigs);
   }, [reset, onGameStart]);
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent): void => {
-      const { players } = usePlayersStore.getState();
-      const { currentPlayerIndex } = useGameStore.getState();
-      const { movePlayer } = usePlayersStore.getState();
-      const currentPlayer = players[currentPlayerIndex];
-
-      switch (e.key) {
-        case "ArrowUp":
-          movePlayer({ player: currentPlayer, direction: Direction.up });
-          e.preventDefault();
-          break;
-        case "ArrowDown":
-          movePlayer({ player: currentPlayer, direction: Direction.down });
-          e.preventDefault();
-          break;
-        case "ArrowLeft":
-          movePlayer({ player: currentPlayer, direction: Direction.left });
-          e.preventDefault();
-          break;
-        case "ArrowRight":
-          movePlayer({ player: currentPlayer, direction: Direction.right });
-          e.preventDefault();
-          break;
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, []);
 
   if (!gameStarted) {
     return <LobbyScreen onStart={onGameStart} />;
@@ -175,7 +142,7 @@ function App() {
     <div className="h-screen w-screen grid grid-rows-[auto_1fr] grid-cols-[1fr] bg-background">
       <Header />
 
-      <div className="h-full grid grid-cols-[3fr_1fr] overflow-hidden">
+      <main className="h-full grid grid-cols-[3fr_1fr] overflow-hidden">
         <div className="h-full overflow-hidden relative">
           <Board
             size={size}
@@ -200,7 +167,7 @@ function App() {
           <TurnSection />
           <LogSection />
         </div>
-      </div>
+      </main>
     </div>
   );
 }

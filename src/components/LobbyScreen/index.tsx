@@ -6,6 +6,8 @@ import type { PlayerConfig } from "@types";
 import { getMessage } from "@/messages";
 
 const MAX_PLAYERS = 4;
+const MIN_PLAYERS = 2;
+
 const COLORS: `#${string}`[] = [
   "#00BCD4",
   "#8BC34A",
@@ -24,6 +26,7 @@ export default function LobbyScreen({
 }) {
   const [players, setPlayers] = useState<PlayerConfig[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isMinPlayersErrorVisible, setIsMinPlayersErrorVisible] = useState(false);
 
   const takenColors = players.map((p) => p.color);
   const availableColors = COLORS.filter((c) => !takenColors.includes(c));
@@ -57,7 +60,7 @@ export default function LobbyScreen({
               </div>
               <button
                 onClick={() => removePlayer(i)}
-                className="text-gray-500 hover:text-red-400 transition-colors cursor-pointer text-sm"
+                className="text-gray-400 hover:text-red-400 transition-colors cursor-pointer text-sm"
               >
                 {getMessage("removePlayer")}
               </button>
@@ -68,16 +71,31 @@ export default function LobbyScreen({
         {players.length < MAX_PLAYERS && (
           <button
             onClick={() => setIsDialogOpen(true)}
-            className="w-full py-2 border border-dashed border-border text-gray-500 hover:text-content hover:border-content rounded transition-colors cursor-pointer"
+            className="w-full py-2 border border-dashed border-border text-gray-400 hover:text-content hover:border-content rounded transition-colors cursor-pointer"
           >
             {getMessage("addPlayer")}
           </button>
         )}
       </section>
 
-      <Button disabled={players.length < 2} onClick={() => onStart(players)}>
-        {getMessage("startGame")}
-      </Button>
+      <div className="flex flex-col items-center gap-2">
+        <Button
+          onClick={() => {
+            if (players.length < MIN_PLAYERS) {
+              setIsMinPlayersErrorVisible(true);
+              return;
+            }
+            onStart(players);
+          }}
+        >
+          {getMessage("startGame")}
+        </Button>
+        {isMinPlayersErrorVisible && (
+          <p role="alert" className="text-red-400 text-sm">
+            {getMessage("minPlayersRequired")}
+          </p>
+        )}
+      </div>
 
       <RulesDialog />
 

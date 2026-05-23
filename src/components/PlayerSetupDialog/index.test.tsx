@@ -1,12 +1,13 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { screen, fireEvent } from "@testing-library/react";
 import PlayerSetupDialog from ".";
 import { getMessageString } from "@/messages";
+import { renderWithProviders } from "@test";
 
 const COLORS: `#${string}`[] = ["#00BCD4", "#8BC34A", "#F44336"];
 
 function renderSetup(onSubmit = vi.fn()) {
-  return render(
+  return renderWithProviders(
     <PlayerSetupDialog
       isOpen={true}
       title="Player 1 Setup"
@@ -38,20 +39,18 @@ describe("<PlayerSetupDialog />", () => {
     expect(radios[1]).not.toBeChecked();
   });
 
-  it("confirm button is disabled when name is empty", () => {
+  it("confirm button is always enabled", () => {
     renderSetup();
 
-    expect(screen.getByRole("button", { name: /confirm/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /confirm/i })).not.toHaveAttribute("aria-disabled");
   });
 
-  it("confirm button is enabled when name is filled", () => {
+  it("shows error when confirm is clicked with empty name", () => {
     renderSetup();
 
-    fireEvent.change(screen.getByLabelText(getMessageString("playerNameLabel")), {
-      target: { value: "Kenny" },
-    });
+    fireEvent.click(screen.getByRole("button", { name: /confirm/i }));
 
-    expect(screen.getByRole("button", { name: /confirm/i })).not.toBeDisabled();
+    expect(screen.getByRole("alert")).toBeInTheDocument();
   });
 
   it("calls onSubmit with name and selected color", () => {

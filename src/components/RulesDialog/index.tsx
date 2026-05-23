@@ -9,6 +9,7 @@ import DurationIcon from "../../assets/duration.svg?react";
 import PotionIcon from "../../assets/potion.svg?react";
 import RockIcon from "../../assets/rock.svg?react";
 import HoloIcon from "../../assets/holo.svg?react";
+import ItemIcon from "../../assets/item.svg?react";
 import DieIcon from "../../assets/die.svg?react";
 
 import { getMessage } from "@/messages";
@@ -39,7 +40,7 @@ function Section({
 }) {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-xs uppercase tracking-widest text-gray-500 font-semibold">
+      <h3 className="text-xs uppercase tracking-widest text-gray-400 font-semibold">
         {title}
       </h3>
       <ul className="flex flex-col gap-2">{children}</ul>
@@ -113,16 +114,39 @@ export default function RulesDialog() {
 
           <Section title={getMessage("items")}>
             <RuleRow
+              icon={<ItemIcon className="w-full h-full" />}
+              text={
+                <>
+                  {getMessage("itemsOnBoard")}{" "}
+                  <ItemIcon className="w-4 h-4 inline" /> —{" "}
+                  {getMessage("itemsOnBoardSuffix")}
+                </>
+              }
+            />
+            <RuleRow
               icon={<PotionIcon className="w-full h-full" />}
-              text={<>{getMessage("potionItem")} — {getMessage("potionItemDescription")}</>}
+              text={
+                <>
+                  {getMessage("potionItem")} —{" "}
+                  {getMessage("potionItemDescription")}
+                </>
+              }
             />
             <RuleRow
               icon={<RockIcon className="w-full h-full" />}
-              text={<>{getMessage("rockItem")} — {getMessage("rockItemDescription")}</>}
+              text={
+                <>
+                  {getMessage("rockItem")} — {getMessage("rockItemDescription")}
+                </>
+              }
             />
             <RuleRow
               icon={<HoloIcon className="w-full h-full" />}
-              text={<>{getMessage("holoItem")} — {getMessage("holoItemDescription")}</>}
+              text={
+                <>
+                  {getMessage("holoItem")} — {getMessage("holoItemDescription")}
+                </>
+              }
             />
           </Section>
         </Dialog.Content>

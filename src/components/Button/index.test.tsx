@@ -15,14 +15,14 @@ describe("Button", () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
-  it("is disabled when disabled prop is set", () => {
-    render(<Button disabled>Click me</Button>);
-    expect(screen.getByRole("button")).toBeDisabled();
+  it("has aria-disabled when isDisabled prop is set", () => {
+    render(<Button isDisabled>Click me</Button>);
+    expect(screen.getByRole("button")).toHaveAttribute("aria-disabled", "true");
   });
 
-  it("does not call onClick when disabled", () => {
+  it("does not call onClick when isDisabled", () => {
     const onClick = vi.fn();
-    render(<Button disabled onClick={onClick}>Click me</Button>);
+    render(<Button isDisabled onClick={onClick}>Click me</Button>);
     fireEvent.click(screen.getByRole("button"));
     expect(onClick).not.toHaveBeenCalled();
   });

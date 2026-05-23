@@ -3,7 +3,7 @@ import DieIcon from "../../assets/die.svg?react";
 import { TurnStage } from "@types";
 import { usePlayersStore, useGameStore } from "@store";
 import Button from "@components/Button";
-import { getMessage } from "@/messages";
+import { getMessage, getMessageString } from "@/messages";
 
 export default function TurnSection() {
   const { currentPlayerIndex, stage } = useGameStore();
@@ -22,7 +22,7 @@ export default function TurnSection() {
       >
         {currentPlayer?.name}
       </h2>
-      <p className="text-content/60 text-sm text-left w-full mb-4">
+      <p id="turn-status" className="text-content/60 text-sm text-left w-full mb-4">
         {currentPlayer?.die
           ? getMessage("stepsRemaining", { steps: currentPlayer?.stepsRemaining })
           : getMessage("rollDie")}
@@ -32,16 +32,21 @@ export default function TurnSection() {
         className={[
           "rounded mb-4",
           currentPlayer?.die || currentPlayer?.stepsRemaining
-            ? "disabled:opacity-30 disabled:cursor-not-allowed"
+            ? "aria-disabled:opacity-30 aria-disabled:cursor-not-allowed"
             : "cursor-pointer",
         ].join(" ")}
-        disabled={
+        aria-label={getMessageString("rollDie")}
+        aria-describedby="turn-status"
+        aria-disabled={
           stage === TurnStage.end ||
           !!(currentPlayer?.die || currentPlayer?.stepsRemaining)
+            ? true
+            : undefined
         }
-        onClick={() =>
-          !currentPlayer?.stepsRemaining && rollDieForPlayer(currentPlayer)
-        }
+        onClick={() => {
+          if (stage === TurnStage.end || currentPlayer?.die || currentPlayer?.stepsRemaining) return;
+          rollDieForPlayer(currentPlayer);
+        }}
       >
         <DieIcon
           className={["w-30", currentPlayer?.die ? "opacity-70" : ""].join(" ")}
@@ -50,8 +55,9 @@ export default function TurnSection() {
 
       <Button
         className="w-full"
+        aria-describedby="turn-status"
         onClick={() => finishPlayerTurn(currentPlayer)}
-        disabled={
+        isDisabled={
           stage === TurnStage.end ||
           !currentPlayer?.die ||
           !!currentPlayer?.stepsRemaining

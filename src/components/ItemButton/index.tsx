@@ -3,7 +3,7 @@ import * as Tooltip from "@radix-ui/react-tooltip";
 
 type ItemButtonProps = {
   quantity: number;
-  disabled: boolean;
+  isDisabled: boolean;
   onClick: () => void;
   iconComponent: FC<SVGProps<SVGSVGElement>>;
   label: ReactNode;
@@ -12,7 +12,7 @@ type ItemButtonProps = {
 
 export default function ItemButton({
   quantity,
-  disabled,
+  isDisabled,
   onClick,
   iconComponent,
   label,
@@ -20,15 +20,21 @@ export default function ItemButton({
 }: ItemButtonProps) {
   const Icon = iconComponent;
   return (
-    <Tooltip.Root>
+    <Tooltip.Root open={quantity > 0 ? undefined : false}>
       <Tooltip.Trigger asChild>
         <button
           className={[
-            "w-14 h-8 border border-border bg-secondary-800 flex justify-center items-center relative disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer",
-            disabled ? "opacity-30" : "cursor-pointer",
+            "w-14 h-8 border border-border bg-secondary-800 flex justify-center items-center relative aria-disabled:opacity-30 aria-disabled:cursor-not-allowed cursor-pointer",
           ].join(" ")}
-          onClick={onClick}
-          disabled={disabled}
+          aria-label={label as string}
+          aria-disabled={isDisabled ? true : undefined}
+          onClick={(e) => {
+            if (isDisabled) {
+              e.preventDefault();
+              return;
+            }
+            onClick();
+          }}
         >
           {quantity > 0 ? (
             <>
@@ -40,18 +46,16 @@ export default function ItemButton({
           ) : null}
         </button>
       </Tooltip.Trigger>
-      {quantity > 0 && (
-        <Tooltip.Portal>
-          <Tooltip.Content
-            side="top"
-            sideOffset={6}
-            className="bg-background border border-border rounded px-3 py-2 text-content text-sm z-50 shadow-lg"
-          >
-            <p className="font-semibold">{label}</p>
-            <p className="text-content/80">{description}</p>
-          </Tooltip.Content>
-        </Tooltip.Portal>
-      )}
+      <Tooltip.Portal>
+        <Tooltip.Content
+          side="top"
+          sideOffset={6}
+          className="bg-background border border-border rounded px-3 py-2 text-content text-sm z-50 shadow-lg"
+        >
+          <p className="font-semibold">{label}</p>
+          <p className="text-content/80">{description}</p>
+        </Tooltip.Content>
+      </Tooltip.Portal>
     </Tooltip.Root>
   );
 }
