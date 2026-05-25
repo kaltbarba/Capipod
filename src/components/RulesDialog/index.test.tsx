@@ -7,7 +7,7 @@ describe("<RulesDialog />", () => {
   it("renders trigger button", () => {
     render(<RulesDialog />);
 
-    expect(screen.getByRole("button", { name: getMessageString("rulesButton") })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: getMessageString("howToPlay") })).toBeInTheDocument();
   });
 
   it("does not show dialog content before trigger is clicked", () => {
@@ -19,14 +19,14 @@ describe("<RulesDialog />", () => {
   it("opens dialog when trigger is clicked", () => {
     render(<RulesDialog />);
 
-    fireEvent.click(screen.getByRole("button", { name: getMessageString("rulesButton") }));
+    fireEvent.click(screen.getByRole("button", { name: getMessageString("howToPlay") }));
 
     expect(screen.getByText(getMessageString("howToPlay"))).toBeInTheDocument();
   });
 
   it("shows all rule sections", () => {
     render(<RulesDialog />);
-    fireEvent.click(screen.getByRole("button", { name: getMessageString("rulesButton") }));
+    fireEvent.click(screen.getByRole("button", { name: getMessageString("howToPlay") }));
 
     expect(screen.getByText(getMessageString("objective"))).toBeInTheDocument();
     expect(screen.getByText(getMessageString("movement"))).toBeInTheDocument();
@@ -37,7 +37,7 @@ describe("<RulesDialog />", () => {
 
   it("shows all item rule descriptions", () => {
     render(<RulesDialog />);
-    fireEvent.click(screen.getByRole("button", { name: getMessageString("rulesButton") }));
+    fireEvent.click(screen.getByRole("button", { name: getMessageString("howToPlay") }));
 
     expect(screen.getByText(new RegExp(getMessageString("potionItem")))).toBeInTheDocument();
     expect(screen.getByText(new RegExp(getMessageString("rockItem")))).toBeInTheDocument();
