@@ -42,6 +42,8 @@ export default function PlayerCard({ player }: { player: Player }) {
 
   return (
     <div
+      aria-label={`${player.name}${player.healthPoints <= 0 ? ", eliminated" : isPlayerTurn ? ", your turn" : ""}`}
+      aria-current={isPlayerTurn ? "true" : undefined}
       className={[
         "h-fit flex flex-col bg-surface-element m-2 py-1 px-3 gap-2",
         player.healthPoints <= 0
@@ -57,15 +59,16 @@ export default function PlayerCard({ player }: { player: Player }) {
           className="flex items-center justify-center border border-border rounded w-8 h-8 shrink-0"
           style={{ backgroundColor: player.color }}
         >
-          <PortratIcon width="18" height="18" className="inline" />
+          <PortratIcon aria-hidden="true" width="18" height="18" className="inline" />
         </div>
         <div className="flex flex-col">
           <span className="text-content font-medium text-sm leading-tight">
             {player.name}
           </span>
           <div className="flex flex-row">
+            <span className="sr-only">Health: {player.healthPoints}</span>
             {Array.from({ length: player.healthPoints }, (_, i) => (
-              <HeartIcon key={i} width="16" height="16" className="inline" />
+              <HeartIcon key={i} aria-hidden="true" width="16" height="16" className="inline" />
             ))}
           </div>
         </div>

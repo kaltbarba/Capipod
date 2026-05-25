@@ -16,6 +16,7 @@ export default function LogSection() {
       <div
         ref={logRef}
         role="log"
+        aria-live="polite"
         aria-label={getMessageString("gameLog")}
         tabIndex={0}
         className="border rounded border-border min-h-0 flex flex-col px-2 overflow-y-auto focus:outline-none focus:ring-1 focus:ring-gray-500"

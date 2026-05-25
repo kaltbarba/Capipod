@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { getNextCoordinate, getCoordinateKey } from "@utils";
 
@@ -105,10 +105,122 @@ export default function Board({
   }, [players, selectedItem, currentPlayerIndex, buildingsMap]);
 
   const boardRef = useRef<HTMLDivElement>(null);
+  const announceTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const [movementAnnouncement, setMovementAnnouncement] = useState("");
+  const [boardFocused, setBoardFocused] = useState(false);
 
   useEffect(() => {
     if (stage === TurnStage.moving) boardRef.current?.focus();
   }, [stage]);
+
+  const announce = useCallback((text: string) => {
+    setMovementAnnouncement("");
+    clearTimeout(announceTimerRef.current);
+    announceTimerRef.current = setTimeout(
+      () => setMovementAnnouncement(text),
+      10,
+    );
+  }, []);
+
+  const getMoveAnnouncement = useCallback(
+    ({
+      nextCoordinate,
+      stepsAfterMove,
+    }: {
+      nextCoordinate: Coordinate;
+      stepsAfterMove: number;
+    }) => {
+      const parts: string[] = [
+        `Row ${nextCoordinate.y + 1}, column ${nextCoordinate.x + 1}`,
+        stepsAfterMove > 0
+          ? getMessageString("stepsRemaining", { steps: stepsAfterMove })
+          : getMessageString("lastStep"),
+      ];
+
+      const nextKey = getCoordinateKey(nextCoordinate);
+      if (
+        nextCoordinate.x === shelterCoordinate.x &&
+        nextCoordinate.y === shelterCoordinate.y
+      ) {
+        parts.push(getMessageString("cellShelter"));
+      } else if (itemsMap.has(nextKey)) {
+        parts.push(getMessageString("cellItem"));
+      } else if (podsMap.has(nextKey)) {
+        const pod = podsMap.get(nextKey);
+        parts.push(
+          getMessageString(
+            pod?.state === PodState.active ? "cellActivePod" : "cellPod",
+          ),
+        );
+      }
+
+      const directionAvailable = [
+        Direction.up,
+        Direction.down,
+        Direction.left,
+        Direction.right,
+      ].filter((d) => {
+        const adj = getNextCoordinate({
+          coordinate: nextCoordinate,
+          direction: d,
+        });
+        return (
+          adj.x >= 0 &&
+          adj.x < size &&
+          adj.y >= 0 &&
+          adj.y < size &&
+          !buildingsMap.has(getCoordinateKey(adj))
+        );
+      });
+
+      parts.push(
+        directionAvailable.length > 0
+          ? getMessageString("canMove", {
+              directions: directionAvailable.join(", "),
+            })
+          : getMessageString("noMovesAvailable"),
+      );
+
+      return parts.join(". ");
+    },
+    [shelterCoordinate, itemsMap, podsMap, buildingsMap, size],
+  );
+
+  const handleMove = useCallback(
+    (direction: Direction) => {
+      if (selectedItem) return;
+
+      const currentPlayer = players[currentPlayerIndex];
+      if (!currentPlayer) return;
+
+      if (directionBlocked.has(direction)) {
+        announce(getMessageString("moveBlocked"));
+        return;
+      }
+
+      announce(
+        getMoveAnnouncement({
+          nextCoordinate: getNextCoordinate({
+            coordinate: currentPlayer.coordinate,
+            direction,
+          }),
+          stepsAfterMove: (currentPlayer.stepsRemaining ?? 1) - 1,
+        }),
+      );
+      movePlayer({ player: currentPlayer, direction });
+    },
+    [
+      selectedItem,
+      players,
+      currentPlayerIndex,
+      directionBlocked,
+      announce,
+      getMoveAnnouncement,
+      movePlayer,
+    ],
+  );
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -119,11 +231,11 @@ export default function Board({
         ArrowRight: Direction.right,
       };
       const direction = directionMap[e.key as keyof typeof directionMap];
-      if (!direction || selectedItem) return;
+      if (!direction) return;
       e.preventDefault();
-      movePlayer({ player: players[currentPlayerIndex], direction });
+      handleMove(direction);
     },
-    [movePlayer, players, currentPlayerIndex, selectedItem],
+    [handleMove],
   );
 
   const getArrowButton = useCallback(
@@ -147,16 +259,14 @@ export default function Board({
       return (
         <button
           className={`move-arrow absolute ${positionClass} text-white text-xl font-bold cursor-pointer pointer-events-auto p-2`}
-          aria-label={direction}
-          onClick={() =>
-            movePlayer({ player: players[currentPlayerIndex], direction })
-          }
+          aria-label={`Move ${direction}`}
+          onClick={() => handleMove(direction)}
         >
           {arrow}
         </button>
       );
     },
-    [directionBlocked, movePlayer, players, currentPlayerIndex],
+    [directionBlocked, handleMove],
   );
 
   const onClickCell = useCallback(
@@ -187,12 +297,20 @@ export default function Board({
 
   return (
     <div className={`relative board-container ${className}`}>
+      <div aria-live="assertive" aria-atomic="true" className="sr-only">
+        {movementAnnouncement}
+      </div>
+      {boardFocused && (
+        <div className="absolute inset-0 ring-1 ring-inset ring-gray-500 pointer-events-none z-10" />
+      )}
       <div
         ref={boardRef}
         role="application"
         tabIndex={0}
         aria-label={getMessageString("board")}
         onKeyDown={handleKeyDown}
+        onFocus={() => setBoardFocused(true)}
+        onBlur={() => setBoardFocused(false)}
         className="grid absolute inset-0 focus:outline-none"
         style={{
           gridTemplateColumns: `repeat(${size}, 1fr)`,
@@ -264,17 +382,24 @@ export default function Board({
                   onClickCell({ item: selectedItem, coordinate: { x, y } })
                 }
               >
-                {player && <PortraitIcon className="w-full h-full" />}
+                {player && (
+                  <PortraitIcon aria-hidden="true" className="w-full h-full" />
+                )}
 
                 {pod?.state === PodState.active &&
                   pod.activeTurnsRemaining > 0 && (
-                    <DurationIcon className="w-full h-full" />
+                    <DurationIcon
+                      aria-hidden="true"
+                      className="w-full h-full"
+                    />
                   )}
 
-                {item ? <ItemIcon className="w-full h-full" /> : null}
+                {item ? (
+                  <ItemIcon aria-hidden="true" className="w-full h-full" />
+                ) : null}
 
                 {x === shelterCoordinate.x && y === shelterCoordinate.y && (
-                  <ShelterIcon className="w-full h-full" />
+                  <ShelterIcon aria-hidden="true" className="w-full h-full" />
                 )}
 
                 {isPodTooltipVisible ? (

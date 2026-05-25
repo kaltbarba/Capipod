@@ -13,6 +13,7 @@ export default function TurnSection() {
 
   return (
     <section
+      aria-label={getMessageString("currentTurn")}
       className="border-2 bg-surface flex flex-col justify-center items-center p-6 rounded"
       style={{ borderColor: currentPlayer?.color }}
     >
@@ -49,6 +50,7 @@ export default function TurnSection() {
         }}
       >
         <DieIcon
+          aria-hidden="true"
           className={["w-30", currentPlayer?.die ? "opacity-70" : ""].join(" ")}
         />
       </button>
