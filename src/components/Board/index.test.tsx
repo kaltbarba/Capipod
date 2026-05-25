@@ -180,6 +180,19 @@ describe("<Board />", () => {
   });
 
   describe("keyboard movement", () => {
+    it("does not move player when an item is selected", () => {
+      usePlayersStore.getState().setPlayers([{ ...player, stepsRemaining: 3, inventory: [rockItem] }]);
+      useGameStore.setState({ stage: TurnStage.moving });
+      usePlayersStore.getState().setSelectedItem(rockItem);
+
+      const { container } = renderBoard();
+      const board = container.querySelector('[role="application"]')!;
+
+      fireEvent.keyDown(board, { key: "ArrowDown" });
+
+      expect(usePlayersStore.getState().players[0].coordinate.y).toBe(player.coordinate.y);
+    });
+
     it("does not move player when direction is out of bounds", () => {
       const bottomPlayer = {
         ...player,
