@@ -42,27 +42,27 @@ export default function PlayerCard({ player }: { player: Player }) {
 
   return (
     <div
-      key={player.name}
       className={[
-        "h-fit flex flex-col bg-surface-element border-2 border-border py-2 px-4",
+        "h-fit flex flex-col bg-surface-element m-2 py-1 px-3 gap-2",
         player.healthPoints <= 0
           ? "opacity-30 grayscale"
           : !isPlayerTurn
             ? "opacity-60"
-            : "",
+            : "border-2",
       ].join(" ")}
-      style={{ borderColor: player.color }}
+      style={isPlayerTurn ? { borderColor: player.color } : undefined}
     >
-      <div className="flex flex-row items-center mb-2">
+      <div className="flex flex-row items-center gap-2">
         <div
-          className="flex items-center justify-center border border-border rounded w-10 h-10 mr-2"
+          className="flex items-center justify-center border border-border rounded w-8 h-8 shrink-0"
           style={{ backgroundColor: player.color }}
         >
-          <PortratIcon width="24" height="24" className="inline" />
+          <PortratIcon width="18" height="18" className="inline" />
         </div>
-
         <div className="flex flex-col">
-          <span className="text-content font-medium">{player.name}</span>
+          <span className="text-content font-medium text-sm leading-tight">
+            {player.name}
+          </span>
           <div className="flex flex-row">
             {Array.from({ length: player.healthPoints }, (_, i) => (
               <HeartIcon key={i} width="16" height="16" className="inline" />
@@ -71,7 +71,7 @@ export default function PlayerCard({ player }: { player: Player }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="flex flex-row flex-1 gap-1 justify-center items-center">
         <ItemButton
           quantity={potionItems.length}
           iconComponent={PotionIcon}

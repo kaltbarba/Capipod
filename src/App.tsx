@@ -142,7 +142,7 @@ function App() {
     <div className="h-screen w-screen grid grid-rows-[auto_1fr] grid-cols-[1fr] bg-background">
       <Header />
 
-      <main className="h-full grid grid-cols-[3fr_1fr] overflow-hidden">
+      <main className="h-full grid grid-cols-[3fr_1fr] gap-4 p-4 overflow-hidden">
         <div className="h-full overflow-hidden relative">
           <Board
             size={size}
@@ -163,7 +163,7 @@ function App() {
           ) : null}
         </div>
 
-        <div className="h-full flex flex-col overflow-hidden">
+        <div className="h-full flex flex-col gap-4 overflow-hidden">
           <TurnSection />
           <LogSection />
         </div>

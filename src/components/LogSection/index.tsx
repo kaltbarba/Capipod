@@ -11,7 +11,7 @@ export default function LogSection() {
   }, [logs]);
 
   return (
-    <section className="flex-1 min-h-0 flex flex-col border-2 border-border bg-surface p-6 gap-4">
+    <section className="flex-1 min-h-0 flex flex-col border-2 border-border bg-surface p-6 gap-4 rounded">
       <h2 className="text-content font-bold text-lg">{getMessage("gameLog")}</h2>
       <div
         ref={logRef}
