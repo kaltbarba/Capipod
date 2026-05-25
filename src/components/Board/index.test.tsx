@@ -2,16 +2,17 @@ import { describe, it, expect } from "vitest";
 import { fireEvent } from "@testing-library/react";
 import { renderWithProviders } from "@test";
 import Board from ".";
-import { useBoardStore, usePlayersStore, useGameStore } from "../../store";
+import { useBoardStore, usePlayersStore, useGameStore } from "@store";
 import {
   player,
   idlePod,
   activePod,
+  disabledPod,
   rockItem,
   building,
-} from "../../test/fixtures";
-import { getCoordinateKey } from "../../utils";
-import { PodState } from "../../types";
+} from "@fixtures";
+import { getCoordinateKey } from "@utils";
+import { PodState, TurnStage } from "@types";
 
 const BOARD_SIZE = 7;
 
@@ -45,9 +46,9 @@ describe("<Board />", () => {
 
       const { container } = renderBoard();
 
-      const index = shelterCoordinate.y * BOARD_SIZE + shelterCoordinate.x;
-      const cells = container.querySelectorAll(".board-cell");
-      expect(cells[index].querySelector("svg")).toBeInTheDocument();
+      const shelterCellIndex = shelterCoordinate.y * BOARD_SIZE + shelterCoordinate.x;
+      const boardCells = container.querySelectorAll(".board-cell");
+      expect(boardCells[shelterCellIndex].querySelector("svg")).toBeInTheDocument();
     });
   });
 
@@ -75,6 +76,116 @@ describe("<Board />", () => {
       const { container } = renderBoard();
 
       expect(container.querySelector(".active")).toBeInTheDocument();
+    });
+
+    it("applies disabled class to disabled pod regardless of podsRevealed", () => {
+      useBoardStore.getState().setPods([disabledPod]);
+
+      const { container } = renderBoard();
+
+      expect(container.querySelector(".disabled")).toBeInTheDocument();
+    });
+  });
+
+  describe("player rendering", () => {
+    it("renders player icon, current-player class, and background color at player cell", () => {
+      usePlayersStore.getState().setPlayers([player]);
+
+      const { container } = renderBoard();
+
+      const playerCellIndex = player.coordinate.y * BOARD_SIZE + player.coordinate.x;
+      const boardCell = container.querySelectorAll(".board-cell")[playerCellIndex] as HTMLElement;
+      expect(boardCell.querySelector("svg")).toBeInTheDocument();
+      expect(boardCell).toHaveClass("current-player");
+      expect(boardCell.style.backgroundColor).not.toBe("");
+    });
+  });
+
+  describe("item rendering", () => {
+    it("renders item icon at item coordinate", () => {
+      useBoardStore.getState().setItems([rockItem]);
+
+      const { container } = renderBoard();
+
+      const itemCellIndex = rockItem.coordinate.y * BOARD_SIZE + rockItem.coordinate.x;
+      const boardCells = container.querySelectorAll(".board-cell");
+      expect(boardCells[itemCellIndex].querySelector("svg")).toBeInTheDocument();
+    });
+  });
+
+  describe("arrow buttons", () => {
+    it("shows movement arrows when stage is moving with steps remaining", () => {
+      usePlayersStore.getState().setPlayers([{ ...player, stepsRemaining: 3 }]);
+      useGameStore.setState({ stage: TurnStage.moving });
+
+      const { container } = renderBoard();
+
+      expect(container.querySelector(".move-arrow")).toBeInTheDocument();
+    });
+
+    it("does not show movement arrows when stage is not moving", () => {
+      usePlayersStore.getState().setPlayers([{ ...player, stepsRemaining: 3 }]);
+
+      const { container } = renderBoard();
+
+      expect(container.querySelector(".move-arrow")).not.toBeInTheDocument();
+    });
+
+    it("does not show movement arrows when an item is selected", () => {
+      usePlayersStore
+        .getState()
+        .setPlayers([{ ...player, stepsRemaining: 3, inventory: [rockItem] }]);
+      useGameStore.setState({ stage: TurnStage.moving });
+      usePlayersStore.getState().setSelectedItem(rockItem);
+
+      const { container } = renderBoard();
+
+      expect(container.querySelector(".move-arrow")).not.toBeInTheDocument();
+    });
+
+    it("does not render arrow for out-of-bounds direction", () => {
+      usePlayersStore
+        .getState()
+        .setPlayers([
+          { ...player, coordinate: { x: 0, y: 0 }, stepsRemaining: 3 },
+        ]);
+      useGameStore.setState({ stage: TurnStage.moving });
+
+      const { container } = renderBoard();
+
+      expect(
+        container.querySelector('[aria-label="Move up"]'),
+      ).not.toBeInTheDocument();
+      expect(
+        container.querySelector('[aria-label="Move left"]'),
+      ).not.toBeInTheDocument();
+      expect(
+        container.querySelector('[aria-label="Move down"]'),
+      ).toBeInTheDocument();
+      expect(
+        container.querySelector('[aria-label="Move right"]'),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("keyboard movement", () => {
+    it("does not move player when direction is out of bounds", () => {
+      const bottomPlayer = {
+        ...player,
+        coordinate: { x: 0, y: BOARD_SIZE - 1 },
+        stepsRemaining: 3,
+      };
+      usePlayersStore.getState().setPlayers([bottomPlayer]);
+      useGameStore.setState({ stage: TurnStage.moving });
+
+      const { container } = renderBoard();
+      const board = container.querySelector('[role="application"]')!;
+
+      fireEvent.keyDown(board, { key: "ArrowDown" });
+
+      expect(usePlayersStore.getState().players[0].coordinate.y).toBe(
+        BOARD_SIZE - 1,
+      );
     });
   });
 
@@ -119,8 +230,8 @@ describe("<Board />", () => {
 
       const podCellIndex =
         podInRange.coordinate.y * BOARD_SIZE + podInRange.coordinate.x;
-      const cells = container.querySelectorAll(".board-cell");
-      fireEvent.click(cells[podCellIndex]);
+      const boardCells = container.querySelectorAll(".board-cell");
+      fireEvent.click(boardCells[podCellIndex]);
       const updatedPod = useBoardStore
         .getState()
         .podsMap.get(getCoordinateKey(podInRange.coordinate));

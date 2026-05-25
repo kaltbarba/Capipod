@@ -23,9 +23,14 @@ export default function TurnSection() {
       >
         {currentPlayer?.name}
       </h2>
-      <p id="turn-status" className="text-content/60 text-xs tracking-wide text-left w-full mb-4">
+      <p
+        id="turn-status"
+        className="text-content/60 text-xs tracking-wide text-left w-full mb-4"
+      >
         {currentPlayer?.die
-          ? getMessage("stepsRemaining", { steps: currentPlayer?.stepsRemaining })
+          ? getMessage("stepsRemaining", {
+              steps: currentPlayer?.stepsRemaining,
+            })
           : getMessage("rollDie")}
       </p>
 
@@ -45,7 +50,12 @@ export default function TurnSection() {
             : undefined
         }
         onClick={() => {
-          if (stage === TurnStage.end || currentPlayer?.die || currentPlayer?.stepsRemaining) return;
+          if (
+            stage === TurnStage.end ||
+            currentPlayer?.die ||
+            currentPlayer?.stepsRemaining
+          )
+            return;
           rollDieForPlayer(currentPlayer);
         }}
       >

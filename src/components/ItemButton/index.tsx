@@ -37,7 +37,10 @@ export default function ItemButton({
         >
           {quantity > 0 && <Icon width="22" height="22" />}
           {quantity > 0 && (
-            <div aria-hidden="true" className="absolute -top-1 right-0 rounded-full bg-orange-600 text-xs w-3.5 h-3.5 flex justify-center items-center font-medium leading-none">
+            <div
+              aria-hidden="true"
+              className="absolute -top-1 right-0 rounded-full bg-orange-600 text-xs w-3.5 h-3.5 flex justify-center items-center font-medium leading-none"
+            >
               {quantity}
             </div>
           )}
