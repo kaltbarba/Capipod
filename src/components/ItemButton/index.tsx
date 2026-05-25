@@ -24,7 +24,8 @@ export default function ItemButton({
       <Tooltip.Trigger asChild>
         <button
           className="w-10 h-7 flex justify-center items-center relative aria-disabled:opacity-30 aria-disabled:cursor-not-allowed cursor-pointer"
-          aria-label={label as string}
+          aria-label={quantity > 0 ? `${label} – ${quantity}` : undefined}
+          aria-hidden={quantity === 0 ? "true" : undefined}
           aria-disabled={isDisabled ? true : undefined}
           onClick={(e) => {
             if (isDisabled) {
@@ -36,7 +37,10 @@ export default function ItemButton({
         >
           {quantity > 0 && <Icon width="22" height="22" />}
           {quantity > 0 && (
-            <div className="absolute -top-1 right-0 rounded-full bg-orange-600 text-xs w-3.5 h-3.5 flex justify-center items-center font-medium leading-none">
+            <div
+              aria-hidden="true"
+              className="absolute -top-1 right-0 rounded-full bg-orange-600 text-xs w-3.5 h-3.5 flex justify-center items-center font-medium leading-none"
+            >
               {quantity}
             </div>
           )}

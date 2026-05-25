@@ -70,7 +70,7 @@ describe("<PlayerCard />", () => {
 
     renderWithProviders(<PlayerCard player={playerWithRock} />);
 
-    fireEvent.click(screen.getAllByRole("button")[1]);
+    fireEvent.click(screen.getAllByRole("button")[0]);
     expect(usePlayersStore.getState().selectedItem).toEqual(rockItem);
   });
 });

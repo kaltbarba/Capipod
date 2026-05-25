@@ -3,21 +3,8 @@ import Button from "../Button";
 import PlayerSetupDialog from "../PlayerSetupDialog";
 import RulesDialog from "../RulesDialog";
 import type { PlayerConfig } from "@types";
-import { getMessage } from "@/messages";
-
-const MAX_PLAYERS = 4;
-const MIN_PLAYERS = 2;
-
-const COLORS: `#${string}`[] = [
-  "#00BCD4",
-  "#8BC34A",
-  "#F44336",
-  "#FF9800",
-  "#9C27B0",
-  "#2196F3",
-  "#E91E63",
-  "#FFEB3B",
-];
+import { getMessage, getMessageString } from "@/messages";
+import { MAX_PLAYERS, MIN_PLAYERS, PLAYER_COLORS } from "@/constants";
 
 export default function LobbyScreen({
   onStart,
@@ -26,10 +13,11 @@ export default function LobbyScreen({
 }) {
   const [players, setPlayers] = useState<PlayerConfig[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [isMinPlayersErrorVisible, setIsMinPlayersErrorVisible] = useState(false);
+  const [isMinPlayersErrorVisible, setIsMinPlayersErrorVisible] =
+    useState(false);
 
   const takenColors = players.map((p) => p.color);
-  const availableColors = COLORS.filter((c) => !takenColors.includes(c));
+  const availableColors = PLAYER_COLORS.filter((c) => !takenColors.includes(c));
 
   function handlePlayerAdded(config: PlayerConfig) {
     setPlayers((prev) => [...prev, config]);
@@ -42,7 +30,9 @@ export default function LobbyScreen({
 
   return (
     <main className="h-screen w-screen flex flex-col items-center justify-center bg-background gap-10">
-      <h1 className="text-5xl font-bold text-content">{getMessage("appName")}</h1>
+      <h1 className="text-5xl font-bold text-content">
+        {getMessage("appName")}
+      </h1>
 
       <section className="flex flex-col items-center gap-4 w-72">
         <ul className="w-full flex flex-col gap-2">
@@ -53,12 +43,14 @@ export default function LobbyScreen({
             >
               <div className="flex items-center gap-3">
                 <span
+                  aria-hidden="true"
                   className="w-4 h-4 rounded-full"
                   style={{ backgroundColor: player.color }}
                 />
                 <span className="text-content font-medium">{player.name}</span>
               </div>
               <button
+                aria-label={`${getMessageString("removePlayer")} ${player.name}`}
                 onClick={() => removePlayer(i)}
                 className="text-gray-400 hover:text-red-400 transition-colors cursor-pointer text-sm"
               >

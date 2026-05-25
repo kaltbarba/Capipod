@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { DIE_SIDES } from "@/constants";
 
 import logStore from "../logStore";
 import boardStore from "../boardStore";
@@ -226,7 +227,7 @@ const usePlayersStore = create<PlayerState>((set, get) => ({
   },
 
   rollDieForPlayer: (player) => {
-    const die = Math.floor(Math.random() * 6) + 1;
+    const die = Math.floor(Math.random() * DIE_SIDES) + 1;
     const updatedPlayer: Player = { ...player, die, stepsRemaining: die };
 
     get().setPlayers(replacePlayer({ players: get().players, updatedPlayer }));

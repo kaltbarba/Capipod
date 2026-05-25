@@ -17,12 +17,15 @@ import type { PlayerConfig } from "@types";
 import { usePlayersStore, useBoardStore, useGameStore, useLogStore } from "@store";
 import { getRandomBorderCoordinates, getRandomCoordinates } from "@utils";
 import { getCoordinateKey } from "@utils";
+import {
+  INITIAL_HEALTH_POINTS,
+  POTION_ITEMS_PER_PLAYER,
+  ROCK_ITEMS_PER_PLAYER,
+  HOLO_ITEMS_PER_PLAYER,
+  POD_COPIES,
+} from "./constants";
 
 import "./App.scss";
-
-const POTION_ITEMS_PER_PLAYER = 10;
-const ROCK_ITEMS_PER_PLAYER = 15;
-const HOLO_ITEMS_PER_PLAYER = 2;
 
 function App() {
   const {
@@ -55,7 +58,7 @@ function App() {
         occupiedKeys.add(getCoordinateKey(coord)),
       );
 
-      const allPodConfigs = [...PodsData, ...PodsData, ...PodsData];
+      const allPodConfigs = Array.from({ length: POD_COPIES }, () => PodsData).flat();
 
       const podCoordinates = getRandomCoordinates({
         boardSize: size,
@@ -68,7 +71,7 @@ function App() {
           id: `player-${i + 1}`,
           name: config.name,
           color: config.color,
-          healthPoints: 5,
+          healthPoints: INITIAL_HEALTH_POINTS,
           inventory: [],
           die: 0,
           stepsRemaining: 0,
@@ -152,7 +155,10 @@ function App() {
             ].join(" ")}
           />
           {stage === TurnStage.end ? (
-            <section className="text-amber-300 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface-element p-20 border-2 border-border rounded flex flex-col items-center gap-6">
+            <section
+              role="alert"
+              className="text-amber-300 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface-element p-20 border-2 border-border rounded flex flex-col items-center gap-6"
+            >
               <p className="text-3xl whitespace-nowrap">
                 {winner
                   ? getMessage("gameEndedWithWinner", { name: winner.name })

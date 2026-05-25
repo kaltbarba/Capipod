@@ -14,7 +14,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import Button from "@components/Button";
 import type { PlayerConfig } from "@types";
-import { getMessage, messages } from "@/messages";
+import { getMessage, getMessageString } from "@/messages";
 
 export default function PlayerSetupDialog({
   isOpen,
@@ -63,7 +63,7 @@ export default function PlayerSetupDialog({
                 id="player-name"
                 type="text"
                 maxLength={16}
-                placeholder={messages.playerNamePlaceholder as string}
+                placeholder={getMessageString("playerNamePlaceholder")}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="bg-background border border-border rounded px-3 py-2 text-content placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-gray-500"
@@ -71,7 +71,9 @@ export default function PlayerSetupDialog({
             </div>
 
             <fieldset className="flex flex-col gap-2">
-              <legend className="text-content text-sm mb-2">{getMessage("playerColorLabel")}</legend>
+              <legend className="text-content text-sm mb-2">
+                {getMessage("playerColorLabel")}
+              </legend>
               <div className="flex flex-wrap gap-2">
                 {colors.map((c) => (
                   <Tooltip.Root key={c}>

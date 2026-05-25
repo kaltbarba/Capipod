@@ -61,6 +61,8 @@ export const messages = {
 
   board: "Game Board",
   gameLog: "Game Log",
+  playerStatus: "Player Status",
+  currentTurn: "Current Turn",
   noMessages: "No messages",
 
   gameEndedWithWinner: ({ name }: Record<string, ReactNode>) =>
@@ -70,6 +72,15 @@ export const messages = {
 
   stepsRemaining: ({ steps }: Record<string, ReactNode>) =>
     `${steps} steps remaining`,
+  lastStep: "Last step",
+  moveBlocked: "Blocked",
+  cellShelter: "Shelter",
+  cellItem: "Item",
+  cellPod: "Pod",
+  cellActivePod: "Active pod",
+  canMove: ({ directions }: Record<string, ReactNode>) =>
+    `Can move: ${directions}`,
+  noMovesAvailable: "No moves available",
   rollDie: "Roll the die to start your turn",
   finishTurn: "Finish turn",
 } satisfies Record<string, MessageValue>;

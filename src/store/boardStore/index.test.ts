@@ -71,6 +71,15 @@ describe("boardStore - pods", () => {
     ).toBe(PodState.active);
   });
 
+  it("activatePod does nothing when no pod exists at coordinate", () => {
+    boardStore.getState().setPods([idlePod]);
+    const podsBefore = boardStore.getState().pods;
+
+    boardStore.getState().activatePod("99,99");
+
+    expect(boardStore.getState().pods).toEqual(podsBefore);
+  });
+
   it("disableAllPods", () => {
     boardStore.getState().setPods([activePod]);
     expect(

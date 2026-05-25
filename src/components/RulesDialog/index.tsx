@@ -12,7 +12,7 @@ import HoloIcon from "../../assets/holo.svg?react";
 import ItemIcon from "../../assets/item.svg?react";
 import DieIcon from "../../assets/die.svg?react";
 
-import { getMessage } from "@/messages";
+import { getMessage, getMessageString } from "@/messages";
 
 function RuleRow({
   icon,
@@ -23,7 +23,10 @@ function RuleRow({
 }) {
   return (
     <li className="flex items-center gap-3 text-content text-sm">
-      <span className="w-7 h-7 shrink-0 flex items-center justify-center">
+      <span
+        aria-hidden="true"
+        className="w-7 h-7 shrink-0 flex items-center justify-center"
+      >
         {icon}
       </span>
       <span>{text}</span>
@@ -54,8 +57,11 @@ export default function RulesDialog() {
   return (
     <Dialog.Root open={isOpen} onOpenChange={setIsOpen}>
       <Dialog.Trigger asChild>
-        <button className="w-8 h-8 rounded-full border border-content text-gray-400 hover:text-content transition-colors text-sm font-bold cursor-pointer">
-          ?
+        <button
+          aria-label={getMessageString("howToPlay")}
+          className="w-8 h-8 rounded-full border border-content text-gray-400 hover:text-content transition-colors text-sm font-bold cursor-pointer"
+        >
+          <span aria-hidden="true">?</span>
         </button>
       </Dialog.Trigger>
 
@@ -104,8 +110,18 @@ export default function RulesDialog() {
               text={
                 <span>
                   {getMessage("podsDescription", {
-                    damageIcon: <DamageIcon className="w-4 h-4 inline" />,
-                    durationIcon: <DurationIcon className="w-4 h-4 inline" />,
+                    damageIcon: (
+                      <DamageIcon
+                        aria-hidden="true"
+                        className="w-4 h-4 inline"
+                      />
+                    ),
+                    durationIcon: (
+                      <DurationIcon
+                        aria-hidden="true"
+                        className="w-4 h-4 inline"
+                      />
+                    ),
                   })}
                 </span>
               }
@@ -118,7 +134,7 @@ export default function RulesDialog() {
               text={
                 <>
                   {getMessage("itemsOnBoard")}{" "}
-                  <ItemIcon className="w-4 h-4 inline" /> —{" "}
+                  <ItemIcon aria-hidden="true" className="w-4 h-4 inline" /> —{" "}
                   {getMessage("itemsOnBoardSuffix")}
                 </>
               }

@@ -4,6 +4,7 @@ import type { Pod, Building, GameItem } from "@types";
 import type { Coordinate, CoordinateKey } from "@types";
 
 import { getCoordinateKey } from "@utils";
+import { BOARD_SIZE, SHELTER_COORDINATE } from "@/constants";
 
 interface BoardState {
   size: number;
@@ -32,7 +33,7 @@ function buildPodsMap(pods: Pod[]): Map<CoordinateKey, Pod> {
 }
 
 const useBoardStore = create<BoardState>((set) => ({
-  size: 30,
+  size: BOARD_SIZE,
   pods: [],
   podsMap: new Map(),
   setPods: (pods) => set({ pods, podsMap: buildPodsMap(pods) }),
@@ -49,7 +50,7 @@ const useBoardStore = create<BoardState>((set) => ({
     set({ buildings, buildingsMap });
   },
 
-  shelterCoordinate: { x: 14, y: 14 },
+  shelterCoordinate: SHELTER_COORDINATE,
   setShelterCoordinate: ({ coordinate }) => {
     set({ shelterCoordinate: coordinate });
   },

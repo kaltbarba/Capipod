@@ -2,7 +2,7 @@ import PlayerCard from "../PlayerCard";
 import RulesDialog from "../RulesDialog";
 
 import { usePlayersStore } from "@store";
-import { getMessage } from "@/messages";
+import { getMessage, getMessageString } from "@/messages";
 
 export default function Header() {
   const { players } = usePlayersStore();
@@ -13,6 +13,8 @@ export default function Header() {
         {getMessage("appName")}
       </h1>
       <div
+        role="region"
+        aria-label={getMessageString("playerStatus")}
         style={{ gridTemplateColumns: `repeat(${players.length}, auto)` }}
         className="grid gap-x-4 h-full items-center overflow-visible"
       >
