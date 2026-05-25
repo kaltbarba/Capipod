@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import TurnSection from ".";
 import { usePlayersStore, useGameStore } from "../../store";
-import { player } from "../../test/fixtures";
+import { player, secondPlayer } from "../../test/fixtures";
 import { getMessageString } from "@/messages";
 import { TurnStage } from "@types";
 
@@ -72,12 +72,6 @@ describe("<TurnSection />", () => {
   });
 
   it("shows the current player based on currentPlayerIndex", () => {
-    const secondPlayer = {
-      ...player,
-      id: "player-2",
-      name: "Andres",
-      color: "#00BCD4",
-    };
     usePlayersStore.getState().setPlayers([player, secondPlayer]);
     useGameStore.setState({ currentPlayerIndex: 1 });
 

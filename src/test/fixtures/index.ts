@@ -42,6 +42,17 @@ export const player: Player = {
   color: "#F44336",
 };
 
+export const secondPlayer: Player = {
+  id: "player-2",
+  name: "Andres",
+  healthPoints: 5,
+  inventory: [],
+  coordinate: { x: 1, y: 0 },
+  die: 0,
+  stepsRemaining: 0,
+  color: "#00BCD4",
+};
+
 export const potionItem: GameItem = {
   id: "potion-1",
   name: "Health Potion",
