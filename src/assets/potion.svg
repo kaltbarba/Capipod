@@ -9,7 +9,4 @@
   <rect x="9" y="3" width="6" height="7" rx="0.5" fill="#1a3a25"/>
   <!-- Gold stopper -->
   <rect x="8.5" y="1.5" width="7" height="2.5" rx="1" fill="#C8A800"/>
-  <!-- Medical cross -->
-  <rect x="11" y="14" width="2" height="5" rx="0.3" fill="white" opacity="0.85"/>
-  <rect x="9.5" y="15.5" width="5" height="2" rx="0.3" fill="white" opacity="0.85"/>
 </svg>

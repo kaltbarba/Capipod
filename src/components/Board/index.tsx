@@ -119,11 +119,11 @@ export default function Board({
         ArrowRight: Direction.right,
       };
       const direction = directionMap[e.key as keyof typeof directionMap];
-      if (!direction) return;
+      if (!direction || selectedItem) return;
       e.preventDefault();
       movePlayer({ player: players[currentPlayerIndex], direction });
     },
-    [movePlayer, players, currentPlayerIndex],
+    [movePlayer, players, currentPlayerIndex, selectedItem],
   );
 
   const getArrowButton = useCallback(
@@ -146,7 +146,7 @@ export default function Board({
 
       return (
         <button
-          className={`move-arrow absolute ${positionClass} text-white text-xl font-bold cursor-pointer pointer-events-auto`}
+          className={`move-arrow absolute ${positionClass} text-white text-xl font-bold cursor-pointer pointer-events-auto p-2`}
           aria-label={direction}
           onClick={() =>
             movePlayer({ player: players[currentPlayerIndex], direction })
@@ -181,7 +181,9 @@ export default function Board({
 
   const currentPlayer = players[currentPlayerIndex];
   const showArrows =
-    stage === TurnStage.moving && (currentPlayer?.stepsRemaining ?? 0) > 0;
+    stage === TurnStage.moving &&
+    (currentPlayer?.stepsRemaining ?? 0) > 0 &&
+    !selectedItem;
 
   return (
     <div className={`relative board-container ${className}`}>

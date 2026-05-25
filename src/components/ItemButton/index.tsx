@@ -23,9 +23,7 @@ export default function ItemButton({
     <Tooltip.Root open={quantity > 0 ? undefined : false}>
       <Tooltip.Trigger asChild>
         <button
-          className={[
-            "w-14 h-8 border border-border bg-secondary-800 flex justify-center items-center relative aria-disabled:opacity-30 aria-disabled:cursor-not-allowed cursor-pointer",
-          ].join(" ")}
+          className="w-10 h-7 flex justify-center items-center relative aria-disabled:opacity-30 aria-disabled:cursor-not-allowed cursor-pointer"
           aria-label={label as string}
           aria-disabled={isDisabled ? true : undefined}
           onClick={(e) => {
@@ -36,14 +34,12 @@ export default function ItemButton({
             onClick();
           }}
         >
-          {quantity > 0 ? (
-            <>
-              <Icon width="24" height="24" />
-              <div className="absolute top-0 right-2 rounded-full bg-orange-600 text-sm w-4 h-4 inline-flex justify-center items-center">
-                {quantity}
-              </div>
-            </>
-          ) : null}
+          {quantity > 0 && <Icon width="22" height="22" />}
+          {quantity > 0 && (
+            <div className="absolute -top-1 right-0 rounded-full bg-orange-600 text-xs w-3.5 h-3.5 flex justify-center items-center font-medium leading-none">
+              {quantity}
+            </div>
+          )}
         </button>
       </Tooltip.Trigger>
       <Tooltip.Portal>
@@ -52,7 +48,10 @@ export default function ItemButton({
           sideOffset={6}
           className="bg-background border border-border rounded px-3 py-2 text-content text-sm z-50 shadow-lg"
         >
-          <p className="font-semibold">{label}</p>
+          <div className="flex items-center gap-2 mb-1">
+            <Icon width="22" height="22" />
+            <p className="font-semibold">{label}</p>
+          </div>
           <p className="text-content/80">{description}</p>
         </Tooltip.Content>
       </Tooltip.Portal>
