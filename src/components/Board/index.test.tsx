@@ -143,6 +143,17 @@ describe("<Board />", () => {
       expect(container.querySelector(".move-arrow")).not.toBeInTheDocument();
     });
 
+    it("clicking arrow button moves the player", () => {
+      usePlayersStore.getState().setPlayers([{ ...player, coordinate: { x: 0, y: 0 }, stepsRemaining: 3 }]);
+      useGameStore.setState({ stage: TurnStage.moving });
+
+      const { container } = renderBoard();
+
+      fireEvent.click(container.querySelector('[aria-label="Move down"]')!);
+
+      expect(usePlayersStore.getState().players[0].coordinate.y).toBe(1);
+    });
+
     it("does not render arrow for out-of-bounds direction", () => {
       usePlayersStore
         .getState()
