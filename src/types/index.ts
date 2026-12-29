@@ -169,6 +169,26 @@ export type ButtonProps = Omit<
   isDisabled?: boolean;
 };
 
+export type CellProps = {
+  coordinate: Coordinate;
+  player?: Player;
+  pod?: Pod;
+  item?: GameItem;
+  buildingsMap: ReadonlyMap<CoordinateKey, Building>;
+  podsRevealed: boolean;
+  isShelter: boolean;
+  isCurrentPlayer: boolean;
+  isThrowable: boolean;
+  onClick: () => void;
+};
+
+export type MoveArrowsProps = {
+  coordinate: Coordinate;
+  boardSize: number;
+  directions: Direction[];
+  onMove: (direction: Direction) => void;
+};
+
 export type ItemButtonProps = {
   quantity: number;
   isDisabled: boolean;

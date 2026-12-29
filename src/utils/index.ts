@@ -71,6 +71,24 @@ export const isCellWalkable = ({
   coordinate.y < boardSize &&
   !isBuildingAt({ buildings, coordinate });
 
+export const getWalkableDirections = ({
+  coordinate,
+  boardSize,
+  buildings,
+}: {
+  coordinate: Coordinate;
+  boardSize: number;
+  buildings: Building[];
+}): Direction[] =>
+  [Direction.up, Direction.down, Direction.left, Direction.right].filter(
+    (direction) =>
+      isCellWalkable({
+        coordinate: getNextCoordinate({ coordinate, direction }),
+        boardSize,
+        buildings,
+      }),
+  );
+
 export const getThrowableCoordinateKeys = ({
   origin,
   range,
