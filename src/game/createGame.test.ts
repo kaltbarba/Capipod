@@ -15,12 +15,14 @@ import { getCoordinateKey } from "@utils";
 import { ItemCategory, PodState } from "@types";
 import { createGame } from "./createGame";
 
-/** Repeatable stand-in for Math.random: the same seed gives the same numbers. */
+const MULTIPLIER = 16807;
+const MODULUS = 2147483647;
+
 function createSeededRandom(seed: number) {
-  let state = seed;
+  let previousValue = seed;
   return () => {
-    state = (state * 16807) % 2147483647;
-    return state / 2147483647;
+    previousValue = (previousValue * MULTIPLIER) % MODULUS;
+    return previousValue / MODULUS;
   };
 }
 
