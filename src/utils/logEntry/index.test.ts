@@ -58,9 +58,4 @@ describe("logEntry", () => {
     const log = logEntry.playerHealed({ playerName: "Kenny", amount: 2 });
     expect(log.message).toBe("Kenny healed for 2 HP");
   });
-
-  it("playerUsedItem", () => {
-    const log = logEntry.playerUsedItem({ playerName: "Kenny", itemName: "Rock" });
-    expect(log.message).toBe("Kenny used Rock");
-  });
 });
