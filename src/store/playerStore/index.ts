@@ -5,7 +5,12 @@ import logStore from "../logStore";
 import boardStore from "../boardStore";
 import gameStore from "../gameStore";
 
-import { getCoordinateKey, getNextCoordinate, logEntry } from "@utils";
+import {
+  getCoordinateKey,
+  getNextCoordinate,
+  getThrowableCoordinateKeys,
+  logEntry,
+} from "@utils";
 
 import {
   Direction,
@@ -79,6 +84,22 @@ function isMovingAllowed({
     return false;
 
   return true;
+}
+
+function isItemUseAllowed({
+  player,
+  item,
+  coordinate,
+}: Omit<ConsumeItemParams, "direction">): boolean {
+  if (player.healthPoints <= 0) return false;
+  if (item.effect.type !== EffectType.activatePod) return true;
+  if (!coordinate) return false;
+
+  return getThrowableCoordinateKeys({
+    origin: player.coordinate,
+    range: item.effect.range,
+    buildingsMap: boardStore.getState().buildingsMap,
+  }).has(getCoordinateKey(coordinate));
 }
 
 const effectHandler: EffectHandler = {
@@ -189,6 +210,8 @@ const usePlayersStore = create<PlayerState>((set, get) => ({
   },
 
   consumeItem: ({ player, item, direction, coordinate }) => {
+    if (!isItemUseAllowed({ player, item, coordinate })) return;
+
     const handler = effectHandler[item.effect.type] as (
       ctx: EffectContext,
     ) => EffectResult;
@@ -210,7 +233,7 @@ const usePlayersStore = create<PlayerState>((set, get) => ({
     if (effectResult.boardUpdate?.activatePod) {
       const boardState = boardStore.getState();
       const pod = boardState.podsMap.get(effectResult.boardUpdate.activatePod);
-      if (pod) {
+      if (pod && pod.state !== PodState.disabled) {
         boardState.activatePod(effectResult.boardUpdate.activatePod);
         logStore.getState().addLog(
           logEntry.podActivated({

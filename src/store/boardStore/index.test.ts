@@ -1,6 +1,12 @@
 import { describe, it, expect } from "vitest";
 import boardStore from ".";
-import { idlePod, activePod, building, potionItem } from "../../test/fixtures";
+import {
+  idlePod,
+  activePod,
+  disabledPod,
+  building,
+  potionItem,
+} from "../../test/fixtures";
 import { getCoordinateKey } from "../../utils";
 import { PodState } from "../../types";
 
@@ -78,6 +84,15 @@ describe("boardStore - pods", () => {
     boardStore.getState().activatePod("99,99");
 
     expect(boardStore.getState().pods).toEqual(podsBefore);
+  });
+
+  it("activatePod does not restart a disabled pod", () => {
+    const spentPod = { ...disabledPod, duration: 3 };
+    boardStore.getState().setPods([spentPod]);
+
+    boardStore.getState().activatePod(getCoordinateKey(spentPod.coordinate));
+
+    expect(boardStore.getState().pods).toEqual([spentPod]);
   });
 
   it("disableAllPods", () => {

@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import playerStore from ".";
 import boardStore from "../boardStore";
 import gameStore from "../gameStore";
+import logStore from "../logStore";
 import {
   player,
   potionItem,
@@ -61,11 +62,12 @@ describe("playerStore", () => {
     const playerWithRock = { ...player, inventory: [rockItem] };
     playerStore.getState().setPlayers([playerWithRock]);
     playerStore.getState().setSelectedItem(rockItem);
-    boardStore.getState().setPods([idlePod]);
+    const podInRange = { ...idlePod, coordinate: { x: 1, y: 0 } };
+    boardStore.getState().setPods([podInRange]);
     playerStore.getState().consumeItem({
       player: playerWithRock,
       item: rockItem,
-      coordinate: idlePod.coordinate,
+      coordinate: podInRange.coordinate,
     });
 
     const updatedPlayer = playerStore.getState().players[0];
@@ -215,19 +217,34 @@ describe("playerStore", () => {
     expect(gameStore.getState().currentPlayerIndex).toBe(1);
   });
 
+  it("finishPlayerTurn does not damage a player standing on an active pod", () => {
+    const playerOnPod = { ...player, coordinate: activePod.coordinate };
+    playerStore.getState().setPlayers([playerOnPod]);
+    boardStore.getState().setPods([activePod]);
+    playerStore.getState().finishPlayerTurn(playerOnPod);
+
+    expect(boardStore.getState().pods[0].activeTurnsRemaining).toBe(
+      activePod.activeTurnsRemaining - 1,
+    );
+    expect(playerStore.getState().players[0].healthPoints).toBe(
+      player.healthPoints,
+    );
+  });
+
   it("consumeItem with rock activates pod at target coordinate", () => {
     const playerWithRock = { ...player, inventory: [rockItem] };
     playerStore.getState().setPlayers([playerWithRock]);
-    boardStore.getState().setPods([idlePod]);
+    const podInRange = { ...idlePod, coordinate: { x: 2, y: 0 } };
+    boardStore.getState().setPods([podInRange]);
     playerStore.getState().consumeItem({
       player: playerWithRock,
       item: rockItem,
-      coordinate: idlePod.coordinate,
+      coordinate: podInRange.coordinate,
     });
 
     const pod = boardStore
       .getState()
-      .podsMap.get(getCoordinateKey(idlePod.coordinate));
+      .podsMap.get(getCoordinateKey(podInRange.coordinate));
     expect(pod?.state).toBe(PodState.active);
   });
 
@@ -237,7 +254,7 @@ describe("playerStore", () => {
     playerStore.getState().consumeItem({
       player: playerWithRock,
       item: rockItem,
-      coordinate: { x: 5, y: 5 },
+      coordinate: { x: 0, y: 2 },
     });
 
     expect(playerStore.getState().players[0].inventory).toHaveLength(0);
@@ -257,5 +274,62 @@ describe("playerStore", () => {
       .consumeItem({ player: playerWithHolo, item: holoItem });
 
     expect(gameStore.getState().podsRevealed).toBe(true);
+  });
+
+  it.each([
+    { reason: "beyond its range", coordinate: { x: 3, y: 0 } },
+    { reason: "diagonal to the player", coordinate: { x: 1, y: 1 } },
+    { reason: "on the player's own cell", coordinate: { x: 0, y: 0 } },
+  ])("consumeItem rejects a rock target $reason", ({ coordinate }) => {
+    const playerWithRock = { ...player, inventory: [rockItem] };
+    playerStore.getState().setPlayers([playerWithRock]);
+    boardStore.getState().setPods([{ ...idlePod, coordinate }]);
+    playerStore
+      .getState()
+      .consumeItem({ player: playerWithRock, item: rockItem, coordinate });
+
+    expect(boardStore.getState().pods[0].state).toBe(PodState.idle);
+    expect(playerStore.getState().players[0].inventory).toEqual([rockItem]);
+  });
+
+  it("consumeItem rejects a rock target behind a building", () => {
+    const coordinate = { x: 2, y: 0 };
+    const playerWithRock = { ...player, inventory: [rockItem] };
+    playerStore.getState().setPlayers([playerWithRock]);
+    boardStore.getState().setPods([{ ...idlePod, coordinate }]);
+    boardStore.getState().setBuildings([{ coordinates: [{ x: 1, y: 0 }] }]);
+    playerStore
+      .getState()
+      .consumeItem({ player: playerWithRock, item: rockItem, coordinate });
+
+    expect(boardStore.getState().pods[0].state).toBe(PodState.idle);
+    expect(playerStore.getState().players[0].inventory).toEqual([rockItem]);
+  });
+
+  it("consumeItem with rock does not restart or log a disabled pod", () => {
+    const coordinate = { x: 1, y: 0 };
+    const playerWithRock = { ...player, inventory: [rockItem] };
+    playerStore.getState().setPlayers([playerWithRock]);
+    boardStore.getState().setPods([{ ...disabledPod, coordinate }]);
+    playerStore
+      .getState()
+      .consumeItem({ player: playerWithRock, item: rockItem, coordinate });
+
+    expect(boardStore.getState().pods[0].state).toBe(PodState.disabled);
+    expect(logStore.getState().logs).toHaveLength(0);
+  });
+
+  it("consumeItem does not let an eliminated player heal", () => {
+    const eliminatedPlayer = {
+      ...player,
+      healthPoints: 0,
+      inventory: [potionItem],
+    };
+    playerStore.getState().setPlayers([eliminatedPlayer]);
+    playerStore
+      .getState()
+      .consumeItem({ player: eliminatedPlayer, item: potionItem });
+
+    expect(playerStore.getState().players[0]).toEqual(eliminatedPlayer);
   });
 });

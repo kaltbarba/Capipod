@@ -15,7 +15,7 @@ A multiplayer board game for 2–4 players. Get to the shelter before everyone e
 - Add 2–4 players, give each one a name and a color, then hit Start.
 - <img src="https://raw.githubusercontent.com/kaltbarba/Capipod/main/src/assets/die.svg" width="16" height="16" /> Roll the die at the start of your turn to see how many steps you get.
 - Move with the arrow keys, one cell at a time.
-- <img src="https://raw.githubusercontent.com/kaltbarba/Capipod/main/src/assets/pod.svg" width="16" height="16" /> Pods are hidden around the board. If one gets activated, it deals <img src="https://raw.githubusercontent.com/kaltbarba/Capipod/main/src/assets/damage.svg" width="16" height="16" /> damage every turn for a set number of <img src="https://raw.githubusercontent.com/kaltbarba/Capipod/main/src/assets/duration.svg" width="16" height="16" /> turns.
+- <img src="https://raw.githubusercontent.com/kaltbarba/Capipod/main/src/assets/pod.svg" width="16" height="16" /> Pods are hidden around the board. Stepping onto one activates it and deals <img src="https://raw.githubusercontent.com/kaltbarba/Capipod/main/src/assets/damage.svg" width="16" height="16" /> damage. It stays active for a set number of <img src="https://raw.githubusercontent.com/kaltbarba/Capipod/main/src/assets/duration.svg" width="16" height="16" /> turns, counting every player's turn, and hurts anyone who steps onto it.
 - <img src="https://raw.githubusercontent.com/kaltbarba/Capipod/main/src/assets/heart.svg" width="16" height="16" /> You start with 5 HP. Hit 0 and you're out.
 - Items you walk over get picked up automatically:
   - <img src="https://raw.githubusercontent.com/kaltbarba/Capipod/main/src/assets/potion.svg" width="16" height="16" /> **Health Potion** — heals 1 HP

@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { act, fireEvent } from "@testing-library/react";
 import { renderWithProviders } from "@test";
 import Board from ".";
 import { useBoardStore, usePlayersStore, useGameStore } from "@store";
@@ -211,6 +211,59 @@ describe("<Board />", () => {
         BOARD_SIZE - 1,
       );
     });
+
+    describe("announcements", () => {
+      beforeEach(() => {
+        vi.useFakeTimers();
+      });
+
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      function pressArrowDown() {
+        const { container } = renderBoard();
+        fireEvent.keyDown(container.querySelector('[role="application"]')!, {
+          key: "ArrowDown",
+        });
+        act(() => {
+          vi.runAllTimers();
+        });
+        return container.querySelector('[aria-live="assertive"]');
+      }
+
+      it("announces the new position when the player moves", () => {
+        usePlayersStore
+          .getState()
+          .setPlayers([{ ...player, stepsRemaining: 3 }]);
+        useGameStore.setState({ stage: TurnStage.moving });
+
+        expect(pressArrowDown()).toHaveTextContent("Row 2, column 1");
+      });
+
+      it.each([
+        {
+          reason: "before rolling",
+          stage: TurnStage.start,
+          stepsRemaining: 0,
+        },
+        {
+          reason: "with no steps remaining",
+          stage: TurnStage.moving,
+          stepsRemaining: 0,
+        },
+        {
+          reason: "after the game ended",
+          stage: TurnStage.end,
+          stepsRemaining: 3,
+        },
+      ])("does not announce a move $reason", ({ stage, stepsRemaining }) => {
+        usePlayersStore.getState().setPlayers([{ ...player, stepsRemaining }]);
+        useGameStore.setState({ stage });
+
+        expect(pressArrowDown()).toBeEmptyDOMElement();
+      });
+    });
   });
 
   describe("rock throwing", () => {
@@ -261,6 +314,21 @@ describe("<Board />", () => {
         .podsMap.get(getCoordinateKey(podInRange.coordinate));
 
       expect(updatedPod?.state).toBe(PodState.active);
+      expect(usePlayersStore.getState().selectedItem).toBeNull();
+    });
+
+    it("clicking a cell out of range keeps the rock and clears selected item", () => {
+      const playerWithRock = { ...player, inventory: [rockItem] };
+      usePlayersStore.getState().setPlayers([playerWithRock]);
+      usePlayersStore.getState().setSelectedItem(rockItem);
+
+      const { container } = renderBoard();
+      const boardCells = container.querySelectorAll(".board-cell");
+      fireEvent.click(boardCells[boardCells.length - 1]);
+
+      expect(usePlayersStore.getState().players[0].inventory).toEqual([
+        rockItem,
+      ]);
       expect(usePlayersStore.getState().selectedItem).toBeNull();
     });
   });

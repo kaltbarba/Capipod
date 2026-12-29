@@ -54,6 +54,23 @@ describe("<PlayerCard />", () => {
     expect(buttons[1]).toHaveAttribute("aria-disabled", "true");
   });
 
+  it("item buttons are disabled when the current player is eliminated", () => {
+    const eliminatedPlayer = {
+      ...player,
+      healthPoints: 0,
+      inventory: [potionItem, rockItem],
+    };
+    usePlayersStore.getState().setPlayers([eliminatedPlayer]);
+
+    renderWithProviders(<PlayerCard player={eliminatedPlayer} />);
+
+    const buttons = screen.getAllByRole("button");
+    expect(buttons).toHaveLength(2);
+    buttons.forEach((button) =>
+      expect(button).toHaveAttribute("aria-disabled", "true"),
+    );
+  });
+
   it("consuming potion removes it from inventory", () => {
     const playerWithPotion = { ...player, inventory: [potionItem] };
     usePlayersStore.getState().setPlayers([playerWithPotion]);

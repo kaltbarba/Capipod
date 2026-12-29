@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { getNextCoordinate, getCoordinateKey } from "@utils";
+import {
+  getNextCoordinate,
+  getCoordinateKey,
+  getThrowableCoordinateKeys,
+} from "@utils";
 
 import {
   Direction,
@@ -9,6 +13,7 @@ import {
   TurnStage,
   type GameItem,
   type Coordinate,
+  type CoordinateKey,
   EffectType,
 } from "@types";
 
@@ -75,34 +80,22 @@ export default function Board({
     return blocked;
   }, [players, currentPlayerIndex, size, buildingsMap]);
 
-  const isSelectedItemThrowableAt = useMemo(() => {
-    const highlightedCoordinates = new Map();
-
+  const throwableCoordinateKeys = useMemo(() => {
     if (!players.length || selectedItem?.effect.type !== EffectType.activatePod)
-      return highlightedCoordinates;
+      return new Set<CoordinateKey>();
 
-    const { coordinate: currentPlayerCoordinate } = players[currentPlayerIndex];
-
-    for (const direction of [
-      Direction.up,
-      Direction.down,
-      Direction.left,
-      Direction.right,
-    ]) {
-      for (let i = 1; i <= selectedItem.effect.range; i++) {
-        const coordinate = getNextCoordinate({
-          coordinate: currentPlayerCoordinate,
-          direction,
-          steps: i,
-        });
-        const key = getCoordinateKey(coordinate);
-        if (buildingsMap.has(key)) break;
-        highlightedCoordinates.set(key, true);
-      }
-    }
-
-    return highlightedCoordinates;
+    return getThrowableCoordinateKeys({
+      origin: players[currentPlayerIndex].coordinate,
+      range: selectedItem.effect.range,
+      buildingsMap,
+    });
   }, [players, selectedItem, currentPlayerIndex, buildingsMap]);
+
+  const currentPlayer = players[currentPlayerIndex];
+  const canMove =
+    stage === TurnStage.moving &&
+    (currentPlayer?.stepsRemaining ?? 0) > 0 &&
+    !selectedItem;
 
   const boardRef = useRef<HTMLDivElement>(null);
   const announceTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -190,10 +183,7 @@ export default function Board({
 
   const handleMove = useCallback(
     (direction: Direction) => {
-      if (selectedItem) return;
-
-      const currentPlayer = players[currentPlayerIndex];
-      if (!currentPlayer) return;
+      if (!canMove) return;
 
       if (directionBlocked.has(direction)) {
         announce(getMessageString("moveBlocked"));
@@ -206,15 +196,14 @@ export default function Board({
             coordinate: currentPlayer.coordinate,
             direction,
           }),
-          stepsAfterMove: (currentPlayer.stepsRemaining ?? 1) - 1,
+          stepsAfterMove: currentPlayer.stepsRemaining - 1,
         }),
       );
       movePlayer({ player: currentPlayer, direction });
     },
     [
-      selectedItem,
-      players,
-      currentPlayerIndex,
+      canMove,
+      currentPlayer,
       directionBlocked,
       announce,
       getMoveAnnouncement,
@@ -288,12 +277,6 @@ export default function Board({
     },
     [consumeItem, currentPlayerIndex, players, setSelectedItem],
   );
-
-  const currentPlayer = players[currentPlayerIndex];
-  const showArrows =
-    stage === TurnStage.moving &&
-    (currentPlayer?.stepsRemaining ?? 0) > 0 &&
-    !selectedItem;
 
   return (
     <div className={`relative board-container ${className}`}>
@@ -373,7 +356,7 @@ export default function Board({
                     : "",
                   podClass,
                   selectedItem?.category === ItemCategory.rock &&
-                  isSelectedItemThrowableAt.has(getCoordinateKey({ x, y })) &&
+                  throwableCoordinateKeys.has(getCoordinateKey({ x, y })) &&
                   !building
                     ? "selection-highlight cursor-pointer"
                     : "",
@@ -443,7 +426,7 @@ export default function Board({
         )}
       </div>
 
-      {showArrows && currentPlayer && (
+      {canMove && (
         <div className="absolute inset-0 pointer-events-none">
           <div
             className="absolute"
