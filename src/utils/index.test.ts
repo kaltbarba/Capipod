@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { Direction } from "@types";
-import { getCoordinateKey, getNextCoordinate } from ".";
+import { building } from "@fixtures";
+import { getCoordinateKey, getNextCoordinate, isCellWalkable } from ".";
 
 describe("index", () => {
   it("getCoordinateKey", () => {
@@ -25,5 +26,22 @@ describe("index", () => {
       x: 24,
       y: 7,
     });
+  });
+
+  it.each([
+    { cell: "a free cell", coordinate: { x: 1, y: 1 }, expected: true },
+    { cell: "the first cell", coordinate: { x: 0, y: 0 }, expected: true },
+    { cell: "the last cell", coordinate: { x: 6, y: 6 }, expected: true },
+    { cell: "past the left edge", coordinate: { x: -1, y: 0 }, expected: false },
+    { cell: "past the top edge", coordinate: { x: 0, y: -1 }, expected: false },
+    { cell: "past the right edge", coordinate: { x: 7, y: 0 }, expected: false },
+    { cell: "past the bottom edge", coordinate: { x: 0, y: 7 }, expected: false },
+    { cell: "a building", coordinate: { x: 5, y: 5 }, expected: false },
+  ])("isCellWalkable returns $expected for $cell", ({ coordinate, expected }) => {
+    const buildingsMap = new Map([[getCoordinateKey({ x: 5, y: 5 }), building]]);
+
+    expect(isCellWalkable({ coordinate, boardSize: 7, buildingsMap })).toBe(
+      expected,
+    );
   });
 });
