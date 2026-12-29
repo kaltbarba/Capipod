@@ -30,9 +30,7 @@ import {
 } from "@types";
 
 type ConsumeItemParams = {
-  player: Player;
-  item: GameItem;
-  direction?: Direction;
+  itemId: string;
   coordinate?: Coordinate;
 };
 
@@ -41,20 +39,20 @@ interface PlayerState {
   setPlayers: (players: Player[]) => void;
   playersMap: Map<CoordinateKey, Player>;
 
-  rollDieForPlayer: (player: Player) => void;
-  movePlayer: ({
-    player,
-    direction,
-  }: {
-    player: Player;
-    direction: Direction;
-  }) => void;
+  rollDie: () => void;
+  movePlayer: (direction: Direction) => void;
   consumeItem: (params: ConsumeItemParams) => void;
 
   selectedItem: GameItem | null;
   setSelectedItem: (item: GameItem | null) => void;
 
-  finishPlayerTurn: (player: Player) => void;
+  finishTurn: () => void;
+}
+
+function getCurrentPlayer(): Player | undefined {
+  return usePlayersStore.getState().players[
+    gameStore.getState().currentPlayerIndex
+  ];
 }
 
 function isMovingAllowed({
@@ -85,7 +83,11 @@ function isItemUseAllowed({
   player,
   item,
   coordinate,
-}: Omit<ConsumeItemParams, "direction">): boolean {
+}: {
+  player: Player;
+  item: GameItem;
+  coordinate?: Coordinate;
+}): boolean {
   if (player.healthPoints <= 0) return false;
   if (item.effect.type !== EffectType.activatePod) return true;
   if (!coordinate) return false;
@@ -204,7 +206,10 @@ const usePlayersStore = create<PlayerState>((set, get) => ({
     set({ players, playersMap });
   },
 
-  consumeItem: ({ player, item, direction, coordinate }) => {
+  consumeItem: ({ itemId, coordinate }) => {
+    const player = getCurrentPlayer();
+    const item = player?.inventory.find(({ id }) => id === itemId);
+    if (!player || !item) return;
     if (!isItemUseAllowed({ player, item, coordinate })) return;
 
     const handler = effectHandler[item.effect.type] as (
@@ -213,7 +218,6 @@ const usePlayersStore = create<PlayerState>((set, get) => ({
     const effectResult = handler({
       effect: item.effect,
       player,
-      direction,
       coordinate,
     });
 
@@ -244,7 +248,10 @@ const usePlayersStore = create<PlayerState>((set, get) => ({
     set({ selectedItem: null });
   },
 
-  rollDieForPlayer: (player) => {
+  rollDie: () => {
+    const player = getCurrentPlayer();
+    if (!player) return;
+
     const die = Math.floor(Math.random() * DIE_SIDES) + 1;
     const updatedPlayer: Player = { ...player, die, stepsRemaining: die };
 
@@ -257,13 +264,10 @@ const usePlayersStore = create<PlayerState>((set, get) => ({
       );
   },
 
-  movePlayer: ({
-    player,
-    direction,
-  }: {
-    player: Player;
-    direction: Direction;
-  }) => {
+  movePlayer: (direction) => {
+    const player = getCurrentPlayer();
+    if (!player) return;
+
     const nextCoordinate = getNextCoordinate({
       coordinate: player.coordinate,
       direction,
@@ -323,7 +327,10 @@ const usePlayersStore = create<PlayerState>((set, get) => ({
     set({ selectedItem });
   },
 
-  finishPlayerTurn(player) {
+  finishTurn: () => {
+    const player = getCurrentPlayer();
+    if (!player) return;
+
     boardStore.getState().tickPods();
     gameStore.getState().setStage(TurnStage.start);
 

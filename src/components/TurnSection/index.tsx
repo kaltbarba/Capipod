@@ -7,7 +7,7 @@ import { getMessage, getMessageString } from "@/messages";
 
 export default function TurnSection() {
   const { currentPlayerIndex, stage } = useGameStore();
-  const { players, rollDieForPlayer, finishPlayerTurn } = usePlayersStore();
+  const { players, rollDie, finishTurn } = usePlayersStore();
 
   const currentPlayer = players[currentPlayerIndex];
 
@@ -56,7 +56,7 @@ export default function TurnSection() {
             currentPlayer?.stepsRemaining
           )
             return;
-          rollDieForPlayer(currentPlayer);
+          rollDie();
         }}
       >
         <DieIcon
@@ -68,7 +68,7 @@ export default function TurnSection() {
       <Button
         className="w-full"
         aria-describedby="turn-status"
-        onClick={() => finishPlayerTurn(currentPlayer)}
+        onClick={finishTurn}
         isDisabled={
           stage === TurnStage.end ||
           !currentPlayer?.die ||

@@ -192,7 +192,7 @@ export default function Board({
           stepsAfterMove: currentPlayer.stepsRemaining - 1,
         }),
       );
-      movePlayer({ player: currentPlayer, direction });
+      movePlayer(direction);
     },
     [
       canMove,
@@ -261,14 +261,10 @@ export default function Board({
     }) => {
       if (!item) return;
 
-      consumeItem({
-        item,
-        player: players[currentPlayerIndex],
-        coordinate,
-      });
+      consumeItem({ itemId: item.id, coordinate });
       setSelectedItem(null);
     },
-    [consumeItem, currentPlayerIndex, players, setSelectedItem],
+    [consumeItem, setSelectedItem],
   );
 
   return (
