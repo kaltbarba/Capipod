@@ -6,24 +6,14 @@ import LogSection from "@components/LogSection";
 import TurnSection from "@components/TurnSection";
 import LobbyScreen from "@components/LobbyScreen";
 
-import PodsData from "./data/pods";
-import { potionItem, rockItem, holoItem } from "./data/items";
 import BuildingsData from "./data/buildings";
 
-import { PodState, TurnStage } from "@types";
+import { TurnStage } from "@types";
 import { getMessage } from "@/messages";
+import { createGame } from "@/game/createGame";
 import type { PlayerConfig } from "@types";
 
 import { usePlayersStore, useBoardStore, useGameStore, useLogStore } from "@store";
-import { getRandomBorderCoordinates, getRandomCoordinates } from "@utils";
-import { getCoordinateKey } from "@utils";
-import {
-  INITIAL_HEALTH_POINTS,
-  POTION_ITEMS_PER_PLAYER,
-  ROCK_ITEMS_PER_PLAYER,
-  HOLO_ITEMS_PER_PLAYER,
-  POD_COPIES,
-} from "./constants";
 
 import "./App.scss";
 
@@ -33,7 +23,7 @@ function App() {
     setPods,
     setItems,
     size,
-    buildingsMap,
+    buildings,
     shelterCoordinate,
   } = useBoardStore();
   const { setPlayers } = usePlayersStore();
@@ -44,81 +34,23 @@ function App() {
   }, [setBuildings]);
 
   const onGameStart = useCallback(
-    (playerConfig: PlayerConfig[]) => {
-      const occupiedKeys = new Set(buildingsMap.keys());
-      occupiedKeys.add(getCoordinateKey(shelterCoordinate));
-
-      const playerStartCoordinates = getRandomBorderCoordinates({
+    (playerConfigs: PlayerConfig[]) => {
+      const { players, pods, items } = createGame({
+        playerConfigs,
         boardSize: size,
-        totalPlayers: playerConfig.length,
-        occupiedKeys,
+        shelterCoordinate,
+        buildings,
       });
 
-      playerStartCoordinates.forEach((coord) =>
-        occupiedKeys.add(getCoordinateKey(coord)),
-      );
-
-      const allPodConfigs = Array.from({ length: POD_COPIES }, () => PodsData).flat();
-
-      const podCoordinates = getRandomCoordinates({
-        boardSize: size,
-        totalElements: allPodConfigs.length,
-        occupiedKeys,
-      });
-
-      setPlayers(
-        playerConfig.map((config, i) => ({
-          id: `player-${i + 1}`,
-          name: config.name,
-          color: config.color,
-          healthPoints: INITIAL_HEALTH_POINTS,
-          inventory: [],
-          die: 0,
-          stepsRemaining: 0,
-          coordinate: playerStartCoordinates[i],
-        })),
-      );
-
-      const pods = allPodConfigs.map((config, i) => ({
-        id: `pod-${i + 1}`,
-        name: config.name,
-        damage: config.damage,
-        duration: config.duration,
-        state: PodState.idle,
-        activeTurnsRemaining: 0,
-        coordinate: podCoordinates[i],
-      }));
-
-      pods.forEach((pod) => occupiedKeys.add(getCoordinateKey(pod.coordinate)));
-
-      const totalPlayers = playerConfig.length;
-      const allItemConfigs = [
-        ...Array(POTION_ITEMS_PER_PLAYER * totalPlayers).fill(potionItem),
-        ...Array(ROCK_ITEMS_PER_PLAYER * totalPlayers).fill(rockItem),
-        ...Array(HOLO_ITEMS_PER_PLAYER * totalPlayers).fill(holoItem),
-      ];
-
-      const itemCoordinates = getRandomCoordinates({
-        boardSize: size,
-        totalElements: allItemConfigs.length,
-        occupiedKeys,
-      });
-
+      setPlayers(players);
       setPods(pods);
-      setItems(
-        allItemConfigs.map((config, i) => ({
-          ...config,
-          id: `item-${i + 1}`,
-          coordinate: itemCoordinates[i],
-        })),
-      );
-
+      setItems(items);
       startGame();
     },
     [
-      buildingsMap,
-      shelterCoordinate,
       size,
+      shelterCoordinate,
+      buildings,
       setPlayers,
       setPods,
       setItems,
