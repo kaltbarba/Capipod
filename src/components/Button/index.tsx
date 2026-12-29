@@ -1,6 +1,4 @@
-type ButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "disabled"> & {
-  isDisabled?: boolean;
-};
+import type { ButtonProps } from "@types";
 
 export default function Button({
   className = "",
