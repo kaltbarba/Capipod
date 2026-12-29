@@ -5,6 +5,7 @@ import {
   getCoordinateKey,
   getThrowableCoordinateKeys,
   isCellWalkable,
+  mapByCoordinate,
 } from "@utils";
 
 import {
@@ -36,17 +37,18 @@ export default function Board({
   size: number;
   className: string;
 }) {
-  const { buildingsMap, podsMap, shelterCoordinate, itemsMap } =
-    useBoardStore();
+  const { buildingsMap, pods, shelterCoordinate, itemsMap } = useBoardStore();
   const { podsRevealed, currentPlayerIndex, stage } = useGameStore();
   const {
     players,
-    playersMap,
     selectedItem,
     consumeItem,
     setSelectedItem,
     movePlayer,
   } = usePlayersStore();
+
+  const playersMap = useMemo(() => mapByCoordinate(players), [players]);
+  const podsMap = useMemo(() => mapByCoordinate(pods), [pods]);
 
   const currentPlayerKey = useMemo(
     () =>

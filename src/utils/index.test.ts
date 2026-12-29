@@ -1,7 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { Direction } from "@types";
-import { building } from "@fixtures";
-import { getCoordinateKey, getNextCoordinate, isCellWalkable } from ".";
+import { activePod, building, idlePod } from "@fixtures";
+import {
+  getCoordinateKey,
+  getNextCoordinate,
+  isCellWalkable,
+  mapByCoordinate,
+} from ".";
 
 describe("index", () => {
   it("getCoordinateKey", () => {
@@ -26,6 +31,15 @@ describe("index", () => {
       x: 24,
       y: 7,
     });
+  });
+
+  it("mapByCoordinate finds each element by its cell", () => {
+    const podsMap = mapByCoordinate([idlePod, activePod]);
+
+    expect(podsMap.size).toBe(2);
+    expect(podsMap.get(getCoordinateKey(idlePod.coordinate))).toBe(idlePod);
+    expect(podsMap.get(getCoordinateKey(activePod.coordinate))).toBe(activePod);
+    expect(podsMap.has("0,0")).toBe(false);
   });
 
   it.each([

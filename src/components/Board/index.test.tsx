@@ -11,7 +11,6 @@ import {
   rockItem,
   building,
 } from "@fixtures";
-import { getCoordinateKey } from "@utils";
 import { PodState, TurnStage } from "@types";
 
 const BOARD_SIZE = 7;
@@ -309,11 +308,8 @@ describe("<Board />", () => {
         podInRange.coordinate.y * BOARD_SIZE + podInRange.coordinate.x;
       const boardCells = container.querySelectorAll(".board-cell");
       fireEvent.click(boardCells[podCellIndex]);
-      const updatedPod = useBoardStore
-        .getState()
-        .podsMap.get(getCoordinateKey(podInRange.coordinate));
 
-      expect(updatedPod?.state).toBe(PodState.active);
+      expect(useBoardStore.getState().pods[0].state).toBe(PodState.active);
       expect(usePlayersStore.getState().selectedItem).toBeNull();
     });
 
