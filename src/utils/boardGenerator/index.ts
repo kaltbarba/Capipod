@@ -13,10 +13,10 @@ function getBorderCoordinates(boardSize: number): Coordinate[] {
   return coordiantes;
 }
 
-function shuffle<T>(arr: T[]): T[] {
+function shuffle<T>({ arr, random }: { arr: T[]; random: () => number }): T[] {
   const result = [...arr];
   for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     const temp = result[i];
     result[i] = result[j];
     result[j] = temp;
@@ -28,10 +28,12 @@ export function getRandomCoordinates({
   boardSize,
   totalElements,
   occupiedKeys,
+  random = Math.random,
 }: {
   boardSize: number;
   totalElements: number;
   occupiedKeys: Set<CoordinateKey>;
+  random?: () => number;
 }): Coordinate[] {
   const all: Coordinate[] = [];
   for (let x = 0; x < boardSize; x++) {
@@ -41,20 +43,22 @@ export function getRandomCoordinates({
       }
     }
   }
-  return shuffle(all).slice(0, totalElements);
+  return shuffle({ arr: all, random }).slice(0, totalElements);
 }
 
 export function getRandomBorderCoordinates({
   boardSize,
   totalPlayers,
   occupiedKeys,
+  random = Math.random,
 }: {
   boardSize: number;
   totalPlayers: number;
   occupiedKeys: Set<CoordinateKey>;
+  random?: () => number;
 }): Coordinate[] {
   const availableCoordinates = getBorderCoordinates(boardSize).filter(
     (c) => !occupiedKeys.has(`${c.x},${c.y}`),
   );
-  return shuffle(availableCoordinates).slice(0, totalPlayers);
+  return shuffle({ arr: availableCoordinates, random }).slice(0, totalPlayers);
 }
