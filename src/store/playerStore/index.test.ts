@@ -5,6 +5,7 @@ import gameStore from "../gameStore";
 import logStore from "../logStore";
 import {
   player,
+  secondPlayer,
   potionItem,
   rockItem,
   idlePod,
@@ -35,9 +36,9 @@ describe("playerStore", () => {
     expect(playerStore.getState().selectedItem).toBeNull();
   });
 
-  it("rollDieForPlayer sets die and stepsRemaining", () => {
+  it("rollDie sets die and stepsRemaining", () => {
     playerStore.getState().setPlayers([player]);
-    playerStore.getState().rollDieForPlayer(player);
+    playerStore.getState().rollDie();
 
     const updatedPlayer = playerStore.getState().players[0];
     expect(updatedPlayer.die).toBeGreaterThanOrEqual(1);
@@ -51,7 +52,7 @@ describe("playerStore", () => {
 
     playerStore
       .getState()
-      .consumeItem({ player: playerWithPotion, item: potionItem });
+      .consumeItem({ itemId: potionItem.id });
 
     const updatedPlayer = playerStore.getState().players[0];
     expect(updatedPlayer.healthPoints).toBe(player.healthPoints + 1);
@@ -65,8 +66,7 @@ describe("playerStore", () => {
     const podInRange = { ...idlePod, coordinate: { x: 1, y: 0 } };
     boardStore.getState().setPods([podInRange]);
     playerStore.getState().consumeItem({
-      player: playerWithRock,
-      item: rockItem,
+      itemId: rockItem.id,
       coordinate: podInRange.coordinate,
     });
 
@@ -77,7 +77,7 @@ describe("playerStore", () => {
 
   it("movePlayer does nothing if stepsRemaining is 0", () => {
     playerStore.getState().setPlayers([player]);
-    playerStore.getState().movePlayer({ player, direction: Direction.right });
+    playerStore.getState().movePlayer(Direction.right);
     expect(playerStore.getState().players[0].coordinate).toEqual(
       player.coordinate,
     );
@@ -87,7 +87,7 @@ describe("playerStore", () => {
     const movingPlayer = { ...player, stepsRemaining: 3 };
     playerStore.getState().setPlayers([movingPlayer]);
     gameStore.setState({ stage: TurnStage.moving });
-    playerStore.getState().movePlayer({ player: movingPlayer, direction: Direction.right });
+    playerStore.getState().movePlayer(Direction.right);
 
     const updatedPlayer = playerStore.getState().players[0];
     expect(updatedPlayer.coordinate).toEqual({ x: 1, y: 0 });
@@ -99,7 +99,7 @@ describe("playerStore", () => {
     playerStore.getState().setPlayers([movingPlayer]);
     boardStore.getState().setItems([potionItem]);
     gameStore.setState({ stage: TurnStage.moving });
-    playerStore.getState().movePlayer({ player: movingPlayer, direction: Direction.down });
+    playerStore.getState().movePlayer(Direction.down);
 
     const updatedPlayer = playerStore.getState().players[0];
     expect(updatedPlayer.inventory.length).toBe(1);
@@ -112,7 +112,7 @@ describe("playerStore", () => {
     playerStore.getState().setPlayers([movingPlayer]);
     boardStore.getState().setPods([podAtNextCoordinate]);
     gameStore.setState({ stage: TurnStage.moving });
-    playerStore.getState().movePlayer({ player: movingPlayer, direction: Direction.right });
+    playerStore.getState().movePlayer(Direction.right);
 
     const updatedPlayer = playerStore.getState().players[0];
     expect(updatedPlayer.healthPoints).toBe(
@@ -126,7 +126,7 @@ describe("playerStore", () => {
     playerStore.getState().setPlayers([movingPlayer]);
     boardStore.getState().setPods([podAtNextCoordinate]);
     gameStore.setState({ stage: TurnStage.moving });
-    playerStore.getState().movePlayer({ player: movingPlayer, direction: Direction.right });
+    playerStore.getState().movePlayer(Direction.right);
 
     const updatedPlayer = playerStore.getState().players[0];
     expect(updatedPlayer.healthPoints).toBe(
@@ -145,7 +145,7 @@ describe("playerStore", () => {
     playerStore.getState().setPlayers([movingPlayer]);
     boardStore.getState().setPods([podAtNextCoordinate]);
     gameStore.setState({ stage: TurnStage.moving });
-    playerStore.getState().movePlayer({ player: movingPlayer, direction: Direction.right });
+    playerStore.getState().movePlayer(Direction.right);
 
     expect(playerStore.getState().players[0].healthPoints).toBe(
       player.healthPoints,
@@ -158,7 +158,7 @@ describe("playerStore", () => {
     playerStore.getState().setPlayers([movingPlayer]);
     boardStore.getState().setBuildings([buildingAtNextCoordinate]);
     gameStore.setState({ stage: TurnStage.moving });
-    playerStore.getState().movePlayer({ player: movingPlayer, direction: Direction.right });
+    playerStore.getState().movePlayer(Direction.right);
 
     expect(playerStore.getState().players[0].coordinate).toEqual(
       player.coordinate,
@@ -169,7 +169,7 @@ describe("playerStore", () => {
     const movingPlayer = { ...player, stepsRemaining: 3 };
     playerStore.getState().setPlayers([movingPlayer]);
     gameStore.setState({ stage: TurnStage.moving });
-    playerStore.getState().movePlayer({ player: movingPlayer, direction: Direction.left });
+    playerStore.getState().movePlayer(Direction.left);
 
     expect(playerStore.getState().players[0].coordinate).toEqual(
       player.coordinate,
@@ -184,7 +184,7 @@ describe("playerStore", () => {
       .getState()
       .setShelterCoordinate({ coordinate: shelterCoordinate });
     gameStore.setState({ stage: TurnStage.moving });
-    playerStore.getState().movePlayer({ player: movingPlayer, direction: Direction.right });
+    playerStore.getState().movePlayer(Direction.right);
 
     expect(gameStore.getState().winner?.id).toBe(player.id);
   });
@@ -196,13 +196,13 @@ describe("playerStore", () => {
     boardStore.getState().setPods([lethalPod]);
     gameStore.setState({ stage: TurnStage.moving });
 
-    playerStore.getState().movePlayer({ player: dyingPlayer, direction: Direction.right });
+    playerStore.getState().movePlayer(Direction.right);
 
     expect(gameStore.getState().stage).toBe(TurnStage.end);
     expect(gameStore.getState().winner).toBeUndefined();
   });
 
-  it("finishPlayerTurn resets player steps and advances to next player", () => {
+  it("finishTurn resets player steps and advances to next player", () => {
     const secondPlayer = {
       ...player,
       id: "player-2",
@@ -210,18 +210,18 @@ describe("playerStore", () => {
     };
     const movingPlayer = { ...player, stepsRemaining: 2, die: 4 };
     playerStore.getState().setPlayers([movingPlayer, secondPlayer]);
-    playerStore.getState().finishPlayerTurn(movingPlayer);
+    playerStore.getState().finishTurn();
 
     expect(playerStore.getState().players[0].stepsRemaining).toBe(0);
     expect(playerStore.getState().players[0].die).toBe(0);
     expect(gameStore.getState().currentPlayerIndex).toBe(1);
   });
 
-  it("finishPlayerTurn does not damage a player standing on an active pod", () => {
+  it("finishTurn does not damage a player standing on an active pod", () => {
     const playerOnPod = { ...player, coordinate: activePod.coordinate };
     playerStore.getState().setPlayers([playerOnPod]);
     boardStore.getState().setPods([activePod]);
-    playerStore.getState().finishPlayerTurn(playerOnPod);
+    playerStore.getState().finishTurn();
 
     expect(boardStore.getState().pods[0].activeTurnsRemaining).toBe(
       activePod.activeTurnsRemaining - 1,
@@ -237,8 +237,7 @@ describe("playerStore", () => {
     const podInRange = { ...idlePod, coordinate: { x: 2, y: 0 } };
     boardStore.getState().setPods([podInRange]);
     playerStore.getState().consumeItem({
-      player: playerWithRock,
-      item: rockItem,
+      itemId: rockItem.id,
       coordinate: podInRange.coordinate,
     });
 
@@ -252,8 +251,7 @@ describe("playerStore", () => {
     const playerWithRock = { ...player, inventory: [rockItem] };
     playerStore.getState().setPlayers([playerWithRock]);
     playerStore.getState().consumeItem({
-      player: playerWithRock,
-      item: rockItem,
+      itemId: rockItem.id,
       coordinate: { x: 0, y: 2 },
     });
 
@@ -271,7 +269,7 @@ describe("playerStore", () => {
     playerStore.getState().setPlayers([playerWithHolo]);
     playerStore
       .getState()
-      .consumeItem({ player: playerWithHolo, item: holoItem });
+      .consumeItem({ itemId: holoItem.id });
 
     expect(gameStore.getState().podsRevealed).toBe(true);
   });
@@ -286,7 +284,7 @@ describe("playerStore", () => {
     boardStore.getState().setPods([{ ...idlePod, coordinate }]);
     playerStore
       .getState()
-      .consumeItem({ player: playerWithRock, item: rockItem, coordinate });
+      .consumeItem({ itemId: rockItem.id, coordinate });
 
     expect(boardStore.getState().pods[0].state).toBe(PodState.idle);
     expect(playerStore.getState().players[0].inventory).toEqual([rockItem]);
@@ -300,7 +298,7 @@ describe("playerStore", () => {
     boardStore.getState().setBuildings([{ coordinates: [{ x: 1, y: 0 }] }]);
     playerStore
       .getState()
-      .consumeItem({ player: playerWithRock, item: rockItem, coordinate });
+      .consumeItem({ itemId: rockItem.id, coordinate });
 
     expect(boardStore.getState().pods[0].state).toBe(PodState.idle);
     expect(playerStore.getState().players[0].inventory).toEqual([rockItem]);
@@ -313,7 +311,7 @@ describe("playerStore", () => {
     boardStore.getState().setPods([{ ...disabledPod, coordinate }]);
     playerStore
       .getState()
-      .consumeItem({ player: playerWithRock, item: rockItem, coordinate });
+      .consumeItem({ itemId: rockItem.id, coordinate });
 
     expect(boardStore.getState().pods[0].state).toBe(PodState.disabled);
     expect(logStore.getState().logs).toHaveLength(0);
@@ -328,8 +326,51 @@ describe("playerStore", () => {
     playerStore.getState().setPlayers([eliminatedPlayer]);
     playerStore
       .getState()
-      .consumeItem({ player: eliminatedPlayer, item: potionItem });
+      .consumeItem({ itemId: potionItem.id });
 
     expect(playerStore.getState().players[0]).toEqual(eliminatedPlayer);
+  });
+
+  it("consumeItem does nothing when the current player does not have the item", () => {
+    const playerWithPotion = { ...secondPlayer, inventory: [potionItem] };
+    playerStore.getState().setPlayers([player, playerWithPotion]);
+    playerStore.getState().consumeItem({ itemId: potionItem.id });
+
+    expect(playerStore.getState().players).toEqual([player, playerWithPotion]);
+  });
+
+  it("actions only affect the player whose turn it is", () => {
+    const playerWithPotion = { ...secondPlayer, inventory: [potionItem] };
+    playerStore.getState().setPlayers([player, playerWithPotion]);
+    gameStore.setState({ currentPlayerIndex: 1 });
+
+    playerStore.getState().rollDie();
+    playerStore.getState().consumeItem({ itemId: potionItem.id });
+    playerStore.getState().movePlayer(Direction.right);
+
+    const [firstPlayer, currentPlayer] = playerStore.getState().players;
+    expect(firstPlayer).toEqual(player);
+    expect(currentPlayer.die).toBeGreaterThan(0);
+    expect(currentPlayer.stepsRemaining).toBe(currentPlayer.die - 1);
+    expect(currentPlayer.healthPoints).toBe(secondPlayer.healthPoints + 1);
+    expect(currentPlayer.coordinate).toEqual({ x: 2, y: 0 });
+
+    playerStore.getState().finishTurn();
+    expect(playerStore.getState().players[0]).toEqual(player);
+    expect(playerStore.getState().players[1].die).toBe(0);
+    expect(gameStore.getState().currentPlayerIndex).toBe(0);
+  });
+
+  it("movePlayer counts every move made in a row", () => {
+    playerStore.getState().setPlayers([{ ...player, stepsRemaining: 3 }]);
+    gameStore.setState({ stage: TurnStage.moving });
+    const { movePlayer } = playerStore.getState();
+
+    movePlayer(Direction.right);
+    movePlayer(Direction.right);
+
+    const updatedPlayer = playerStore.getState().players[0];
+    expect(updatedPlayer.coordinate).toEqual({ x: 2, y: 0 });
+    expect(updatedPlayer.stepsRemaining).toBe(1);
   });
 });

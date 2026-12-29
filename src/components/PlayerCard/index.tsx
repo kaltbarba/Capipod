@@ -86,7 +86,7 @@ export default function PlayerCard({ player }: { player: Player }) {
           description={getMessage("potionItemDescription")}
           onClick={() =>
             potionItems.length &&
-            consumeItem({ item: potionItems[potionItems.length - 1], player })
+            consumeItem({ itemId: potionItems[potionItems.length - 1].id })
           }
         />
 
@@ -109,7 +109,7 @@ export default function PlayerCard({ player }: { player: Player }) {
           description={getMessage("holoItemDescription")}
           onClick={() =>
             holoItems.length &&
-            consumeItem({ item: holoItems[holoItems.length - 1], player })
+            consumeItem({ itemId: holoItems[holoItems.length - 1].id })
           }
         />
       </div>
