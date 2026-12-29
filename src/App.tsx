@@ -1,4 +1,3 @@
-import { useCallback, useEffect } from "react";
 import Board from "@components/Board";
 import Button from "@components/Button";
 import Header from "@components/Header";
@@ -6,71 +5,19 @@ import LogSection from "@components/LogSection";
 import TurnSection from "@components/TurnSection";
 import LobbyScreen from "@components/LobbyScreen";
 
-import BuildingsData from "./data/buildings";
-
 import { TurnStage } from "@types";
 import { getMessage } from "@/messages";
-import { createGame } from "@/game/createGame";
-import type { PlayerConfig } from "@types";
 
-import { usePlayersStore, useBoardStore, useGameStore, useLogStore } from "@store";
+import { useGameStore } from "@store";
 
 import "./App.scss";
 
 function App() {
-  const {
-    setBuildings,
-    setPods,
-    setItems,
-    size,
-    buildings,
-    shelterCoordinate,
-  } = useBoardStore();
-  const { setPlayers } = usePlayersStore();
-  const { stage, winner, gameStarted, startGame, reset } = useGameStore();
-
-  useEffect(() => {
-    setBuildings(BuildingsData);
-  }, [setBuildings]);
-
-  const onGameStart = useCallback(
-    (playerConfigs: PlayerConfig[]) => {
-      const { players, pods, items } = createGame({
-        playerConfigs,
-        boardSize: size,
-        shelterCoordinate,
-        buildings,
-      });
-
-      setPlayers(players);
-      setPods(pods);
-      setItems(items);
-      startGame();
-    },
-    [
-      size,
-      shelterCoordinate,
-      buildings,
-      setPlayers,
-      setPods,
-      setItems,
-      startGame,
-    ],
-  );
-
-  const onRestart = useCallback(() => {
-    const playerConfigs = usePlayersStore.getState().players.map((p) => ({
-      name: p.name,
-      color: p.color,
-    }));
-    useLogStore.getState().clearLogs();
-    reset();
-    onGameStart(playerConfigs);
-  }, [reset, onGameStart]);
-
+  const { stage, winner, boardSize } = useGameStore((state) => state.game);
+  const { gameStarted, startGame, restartGame } = useGameStore();
 
   if (!gameStarted) {
-    return <LobbyScreen onStart={onGameStart} />;
+    return <LobbyScreen onStart={startGame} />;
   }
 
   return (
@@ -80,7 +27,7 @@ function App() {
       <main className="h-full grid grid-cols-[3fr_1fr] gap-4 p-4 overflow-hidden">
         <div className="h-full overflow-hidden relative">
           <Board
-            size={size}
+            size={boardSize}
             className={[
               "h-full overflow-hidden",
               stage === TurnStage.end ? "opacity-30" : "",
@@ -96,7 +43,7 @@ function App() {
                   ? getMessage("gameEndedWithWinner", { name: winner.name })
                   : getMessage("gameEndedAllPlayersEliminated")}
               </p>
-              <Button onClick={onRestart}>{getMessage("playAgain")}</Button>
+              <Button onClick={restartGame}>{getMessage("playAgain")}</Button>
             </section>
           ) : null}
         </div>

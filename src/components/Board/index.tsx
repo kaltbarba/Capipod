@@ -19,7 +19,7 @@ import {
   EffectType,
 } from "@types";
 
-import { useBoardStore, useGameStore, usePlayersStore } from "@store";
+import { useGameStore } from "@store";
 import { getMessage, getMessageString } from "@/messages";
 
 import PortraitIcon from "../../assets/portrait.svg?react";
@@ -37,15 +37,18 @@ export default function Board({
   size: number;
   className: string;
 }) {
-  const { buildingsMap, pods, shelterCoordinate, itemsMap } = useBoardStore();
-  const { podsRevealed, currentPlayerIndex, stage } = useGameStore();
   const {
     players,
-    selectedItem,
-    consumeItem,
-    setSelectedItem,
-    movePlayer,
-  } = usePlayersStore();
+    currentPlayerIndex,
+    stage,
+    pods,
+    podsRevealed,
+    itemsMap,
+    buildingsMap,
+    shelterCoordinate,
+  } = useGameStore((state) => state.game);
+  const { selectedItem, consumeItem, setSelectedItem, movePlayer } =
+    useGameStore();
 
   const playersMap = useMemo(() => mapByCoordinate(players), [players]);
   const podsMap = useMemo(() => mapByCoordinate(pods), [pods]);

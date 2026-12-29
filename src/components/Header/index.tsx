@@ -1,11 +1,11 @@
 import PlayerCard from "../PlayerCard";
 import RulesDialog from "../RulesDialog";
 
-import { usePlayersStore } from "@store";
+import { useGameStore } from "@store";
 import { getMessage, getMessageString } from "@/messages";
 
 export default function Header() {
-  const { players } = usePlayersStore();
+  const { players } = useGameStore((state) => state.game);
 
   return (
     <header className=" flex flex-row items-center gap-6 px-6 bg-surface border-b-2 border-border overflow-visible">

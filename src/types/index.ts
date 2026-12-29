@@ -106,8 +106,22 @@ export type Player = {
   color: `#${string}`;
 };
 
+export type GameState = {
+  players: Player[];
+  currentPlayerIndex: number;
+  stage: TurnStage;
+  winner?: Player;
+  boardSize: number;
+  shelterCoordinate: Coordinate;
+  buildingsMap: Map<CoordinateKey, Building>;
+  pods: Pod[];
+  podsRevealed: boolean;
+  itemsMap: Map<CoordinateKey, GameItem>;
+};
+
 export type EffectContext = {
   effect: Effect;
+  game: GameState;
   player: Player;
   direction?: Direction;
   coordinate?: Coordinate;
@@ -115,15 +129,14 @@ export type EffectContext = {
 
 export type EffectResult = {
   playerUpdate?: Partial<Player>;
-  boardUpdate?: {
-    activatePod?: CoordinateKey;
-  };
+  gameUpdate?: Partial<Pick<GameState, "pods" | "podsRevealed">>;
   log?: LogEntry;
 };
 
 export type EffectHandler = {
   [k in EffectType]: (ctx: {
     effect: Extract<Effect, { type: k }>;
+    game: GameState;
     player: Player;
     direction?: Direction;
     coordinate?: Coordinate;

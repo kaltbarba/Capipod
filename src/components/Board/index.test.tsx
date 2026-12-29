@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, fireEvent } from "@testing-library/react";
-import { renderWithProviders } from "@test";
+import { renderWithProviders, setGame } from "@test";
 import Board from ".";
-import { useBoardStore, usePlayersStore, useGameStore } from "@store";
+import { useGameStore } from "@store";
 import {
   player,
   idlePod,
@@ -12,6 +12,7 @@ import {
   building,
 } from "@fixtures";
 import { PodState, TurnStage } from "@types";
+import { mapBuildingsByCoordinate, mapByCoordinate } from "@utils";
 
 const BOARD_SIZE = 7;
 
@@ -30,7 +31,7 @@ describe("<Board />", () => {
     });
 
     it("renders building class on building coordinates", () => {
-      useBoardStore.getState().setBuildings([building]);
+      setGame({ buildingsMap: mapBuildingsByCoordinate([building]) });
 
       const { container } = renderBoard();
 
@@ -39,9 +40,7 @@ describe("<Board />", () => {
 
     it("renders shelter icon at shelter coordinate", () => {
       const shelterCoordinate = { x: 4, y: 4 };
-      useBoardStore
-        .getState()
-        .setShelterCoordinate({ coordinate: shelterCoordinate });
+      setGame({ shelterCoordinate });
 
       const { container } = renderBoard();
 
@@ -53,7 +52,7 @@ describe("<Board />", () => {
 
   describe("pods", () => {
     it("does not apply pod class to idle pod when pods are not revealed", () => {
-      useBoardStore.getState().setPods([idlePod]);
+      setGame({ pods: [idlePod] });
 
       const { container } = renderBoard();
 
@@ -61,8 +60,7 @@ describe("<Board />", () => {
     });
 
     it("applies idle class to idle pod when pods are revealed", () => {
-      useBoardStore.getState().setPods([idlePod]);
-      useGameStore.setState({ podsRevealed: true });
+      setGame({ pods: [idlePod], podsRevealed: true });
 
       const { container } = renderBoard();
 
@@ -70,7 +68,7 @@ describe("<Board />", () => {
     });
 
     it("applies active class to active pod", () => {
-      useBoardStore.getState().setPods([activePod]);
+      setGame({ pods: [activePod] });
 
       const { container } = renderBoard();
 
@@ -78,7 +76,7 @@ describe("<Board />", () => {
     });
 
     it("applies disabled class to disabled pod regardless of podsRevealed", () => {
-      useBoardStore.getState().setPods([disabledPod]);
+      setGame({ pods: [disabledPod] });
 
       const { container } = renderBoard();
 
@@ -88,7 +86,7 @@ describe("<Board />", () => {
 
   describe("player rendering", () => {
     it("renders player icon, current-player class, and background color at player cell", () => {
-      usePlayersStore.getState().setPlayers([player]);
+      setGame({ players: [player] });
 
       const { container } = renderBoard();
 
@@ -102,7 +100,7 @@ describe("<Board />", () => {
 
   describe("item rendering", () => {
     it("renders item icon at item coordinate", () => {
-      useBoardStore.getState().setItems([rockItem]);
+      setGame({ itemsMap: mapByCoordinate([rockItem]) });
 
       const { container } = renderBoard();
 
@@ -114,8 +112,10 @@ describe("<Board />", () => {
 
   describe("arrow buttons", () => {
     it("shows movement arrows when stage is moving with steps remaining", () => {
-      usePlayersStore.getState().setPlayers([{ ...player, stepsRemaining: 3 }]);
-      useGameStore.setState({ stage: TurnStage.moving });
+      setGame({
+        players: [{ ...player, stepsRemaining: 3 }],
+        stage: TurnStage.moving,
+      });
 
       const { container } = renderBoard();
 
@@ -123,7 +123,7 @@ describe("<Board />", () => {
     });
 
     it("does not show movement arrows when stage is not moving", () => {
-      usePlayersStore.getState().setPlayers([{ ...player, stepsRemaining: 3 }]);
+      setGame({ players: [{ ...player, stepsRemaining: 3 }] });
 
       const { container } = renderBoard();
 
@@ -131,11 +131,11 @@ describe("<Board />", () => {
     });
 
     it("does not show movement arrows when an item is selected", () => {
-      usePlayersStore
-        .getState()
-        .setPlayers([{ ...player, stepsRemaining: 3, inventory: [rockItem] }]);
-      useGameStore.setState({ stage: TurnStage.moving });
-      usePlayersStore.getState().setSelectedItem(rockItem);
+      setGame({
+        players: [{ ...player, stepsRemaining: 3, inventory: [rockItem] }],
+        stage: TurnStage.moving,
+      });
+      useGameStore.getState().setSelectedItem(rockItem);
 
       const { container } = renderBoard();
 
@@ -143,23 +143,23 @@ describe("<Board />", () => {
     });
 
     it("clicking arrow button moves the player", () => {
-      usePlayersStore.getState().setPlayers([{ ...player, coordinate: { x: 0, y: 0 }, stepsRemaining: 3 }]);
-      useGameStore.setState({ stage: TurnStage.moving });
+      setGame({
+        players: [{ ...player, coordinate: { x: 0, y: 0 }, stepsRemaining: 3 }],
+        stage: TurnStage.moving,
+      });
 
       const { container } = renderBoard();
 
       fireEvent.click(container.querySelector('[aria-label="Move down"]')!);
 
-      expect(usePlayersStore.getState().players[0].coordinate.y).toBe(1);
+      expect(useGameStore.getState().game.players[0].coordinate.y).toBe(1);
     });
 
     it("does not render arrow for out-of-bounds direction", () => {
-      usePlayersStore
-        .getState()
-        .setPlayers([
-          { ...player, coordinate: { x: 0, y: 0 }, stepsRemaining: 3 },
-        ]);
-      useGameStore.setState({ stage: TurnStage.moving });
+      setGame({
+        players: [{ ...player, coordinate: { x: 0, y: 0 }, stepsRemaining: 3 }],
+        stage: TurnStage.moving,
+      });
 
       const { container } = renderBoard();
 
@@ -180,16 +180,18 @@ describe("<Board />", () => {
 
   describe("keyboard movement", () => {
     it("does not move player when an item is selected", () => {
-      usePlayersStore.getState().setPlayers([{ ...player, stepsRemaining: 3, inventory: [rockItem] }]);
-      useGameStore.setState({ stage: TurnStage.moving });
-      usePlayersStore.getState().setSelectedItem(rockItem);
+      setGame({
+        players: [{ ...player, stepsRemaining: 3, inventory: [rockItem] }],
+        stage: TurnStage.moving,
+      });
+      useGameStore.getState().setSelectedItem(rockItem);
 
       const { container } = renderBoard();
       const board = container.querySelector('[role="application"]')!;
 
       fireEvent.keyDown(board, { key: "ArrowDown" });
 
-      expect(usePlayersStore.getState().players[0].coordinate.y).toBe(player.coordinate.y);
+      expect(useGameStore.getState().game.players[0].coordinate.y).toBe(player.coordinate.y);
     });
 
     it("does not move player when direction is out of bounds", () => {
@@ -198,15 +200,14 @@ describe("<Board />", () => {
         coordinate: { x: 0, y: BOARD_SIZE - 1 },
         stepsRemaining: 3,
       };
-      usePlayersStore.getState().setPlayers([bottomPlayer]);
-      useGameStore.setState({ stage: TurnStage.moving });
+      setGame({ players: [bottomPlayer], stage: TurnStage.moving });
 
       const { container } = renderBoard();
       const board = container.querySelector('[role="application"]')!;
 
       fireEvent.keyDown(board, { key: "ArrowDown" });
 
-      expect(usePlayersStore.getState().players[0].coordinate.y).toBe(
+      expect(useGameStore.getState().game.players[0].coordinate.y).toBe(
         BOARD_SIZE - 1,
       );
     });
@@ -232,10 +233,10 @@ describe("<Board />", () => {
       }
 
       it("announces the new position when the player moves", () => {
-        usePlayersStore
-          .getState()
-          .setPlayers([{ ...player, stepsRemaining: 3 }]);
-        useGameStore.setState({ stage: TurnStage.moving });
+        setGame({
+          players: [{ ...player, stepsRemaining: 3 }],
+          stage: TurnStage.moving,
+        });
 
         expect(pressArrowDown()).toHaveTextContent("Row 2, column 1");
       });
@@ -257,8 +258,7 @@ describe("<Board />", () => {
           stepsRemaining: 3,
         },
       ])("does not announce a move $reason", ({ stage, stepsRemaining }) => {
-        usePlayersStore.getState().setPlayers([{ ...player, stepsRemaining }]);
-        useGameStore.setState({ stage });
+        setGame({ players: [{ ...player, stepsRemaining }], stage });
 
         expect(pressArrowDown()).toBeEmptyDOMElement();
       });
@@ -267,8 +267,8 @@ describe("<Board />", () => {
 
   describe("rock throwing", () => {
     it("highlights cells within rock range when rock is selected", () => {
-      usePlayersStore.getState().setPlayers([player]);
-      usePlayersStore.getState().setSelectedItem(rockItem);
+      setGame({ players: [player] });
+      useGameStore.getState().setSelectedItem(rockItem);
 
       const { container } = renderBoard();
 
@@ -278,7 +278,7 @@ describe("<Board />", () => {
     });
 
     it("does not highlight cells when no item is selected", () => {
-      usePlayersStore.getState().setPlayers([player]);
+      setGame({ players: [player] });
 
       const { container } = renderBoard();
 
@@ -293,11 +293,9 @@ describe("<Board />", () => {
         coordinate: { x: 0, y: 1 },
         state: PodState.idle,
       };
-      useBoardStore.getState().setPods([podInRange]);
-
       const playerWithRock = { ...player, inventory: [rockItem] };
-      usePlayersStore.getState().setPlayers([playerWithRock]);
-      usePlayersStore.getState().setSelectedItem(rockItem);
+      setGame({ players: [playerWithRock], pods: [podInRange] });
+      useGameStore.getState().setSelectedItem(rockItem);
 
       const { container } = renderBoard();
 
@@ -309,23 +307,23 @@ describe("<Board />", () => {
       const boardCells = container.querySelectorAll(".board-cell");
       fireEvent.click(boardCells[podCellIndex]);
 
-      expect(useBoardStore.getState().pods[0].state).toBe(PodState.active);
-      expect(usePlayersStore.getState().selectedItem).toBeNull();
+      expect(useGameStore.getState().game.pods[0].state).toBe(PodState.active);
+      expect(useGameStore.getState().selectedItem).toBeNull();
     });
 
     it("clicking a cell out of range keeps the rock and clears selected item", () => {
       const playerWithRock = { ...player, inventory: [rockItem] };
-      usePlayersStore.getState().setPlayers([playerWithRock]);
-      usePlayersStore.getState().setSelectedItem(rockItem);
+      setGame({ players: [playerWithRock] });
+      useGameStore.getState().setSelectedItem(rockItem);
 
       const { container } = renderBoard();
       const boardCells = container.querySelectorAll(".board-cell");
       fireEvent.click(boardCells[boardCells.length - 1]);
 
-      expect(usePlayersStore.getState().players[0].inventory).toEqual([
+      expect(useGameStore.getState().game.players[0].inventory).toEqual([
         rockItem,
       ]);
-      expect(usePlayersStore.getState().selectedItem).toBeNull();
+      expect(useGameStore.getState().selectedItem).toBeNull();
     });
   });
 });

@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import TurnSection from ".";
-import { usePlayersStore, useGameStore } from "../../store";
+import { useGameStore } from "../../store";
 import { player, secondPlayer } from "../../test/fixtures";
+import { setGame } from "@test";
 import { getMessageString } from "@/messages";
 import { TurnStage } from "@types";
 
@@ -12,7 +13,7 @@ function isAriaDisabled(el: HTMLElement) {
 
 describe("<TurnSection />", () => {
   it("Shows roll die message when player has not rolled yet", () => {
-    usePlayersStore.getState().setPlayers([player]);
+    setGame({ players: [player] });
 
     render(<TurnSection />);
 
@@ -21,7 +22,7 @@ describe("<TurnSection />", () => {
   });
 
   it("Shows number of steps remaining and disabled finish turn and roll die after rolling", () => {
-    usePlayersStore.getState().setPlayers([player]);
+    setGame({ players: [player] });
     render(<TurnSection />);
     expect(isAriaDisabled(screen.getAllByRole("button")[0])).toBe(false);
     expect(
@@ -32,7 +33,7 @@ describe("<TurnSection />", () => {
     expect(
       screen.getByText(
         getMessageString("stepsRemaining", {
-          steps: usePlayersStore.getState().players[0].stepsRemaining,
+          steps: useGameStore.getState().game.players[0].stepsRemaining,
         }),
       ),
     ).toBeInTheDocument();
@@ -43,9 +44,7 @@ describe("<TurnSection />", () => {
   });
 
   it("Enables finish turn after using all remainig steps", () => {
-    usePlayersStore
-      .getState()
-      .setPlayers([{ ...player, die: 6, stepsRemaining: 0 }]);
+    setGame({ players: [{ ...player, die: 6, stepsRemaining: 0 }] });
     render(<TurnSection />);
 
     expect(isAriaDisabled(screen.getAllByRole("button")[0])).toBe(true);
@@ -61,9 +60,7 @@ describe("<TurnSection />", () => {
   });
 
   it("shows steps remaining count when player has already rolled", () => {
-    usePlayersStore
-      .getState()
-      .setPlayers([{ ...player, die: 4, stepsRemaining: 2 }]);
+    setGame({ players: [{ ...player, die: 4, stepsRemaining: 2 }] });
     render(<TurnSection />);
 
     expect(
@@ -72,8 +69,7 @@ describe("<TurnSection />", () => {
   });
 
   it("shows the current player based on currentPlayerIndex", () => {
-    usePlayersStore.getState().setPlayers([player, secondPlayer]);
-    useGameStore.setState({ currentPlayerIndex: 1 });
+    setGame({ players: [player, secondPlayer], currentPlayerIndex: 1 });
 
     render(<TurnSection />);
 
@@ -82,10 +78,10 @@ describe("<TurnSection />", () => {
   });
 
   it("disables both buttons when stage is end", () => {
-    usePlayersStore
-      .getState()
-      .setPlayers([{ ...player, die: 6, stepsRemaining: 0 }]);
-    useGameStore.setState({ stage: TurnStage.end });
+    setGame({
+      players: [{ ...player, die: 6, stepsRemaining: 0 }],
+      stage: TurnStage.end,
+    });
 
     render(<TurnSection />);
 
