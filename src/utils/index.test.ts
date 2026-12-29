@@ -4,6 +4,7 @@ import { activePod, building, idlePod } from "@fixtures";
 import {
   getCoordinateKey,
   getNextCoordinate,
+  getWalkableDirections,
   isBuildingAt,
   isCellWalkable,
   mapBuildingsByCoordinate,
@@ -59,6 +60,21 @@ describe("index", () => {
     { cell: "a cell next to a building", coordinate: { x: 6, y: 5 }, expected: false },
   ])("isBuildingAt returns $expected for $cell", ({ coordinate, expected }) => {
     expect(isBuildingAt({ buildings: [building], coordinate })).toBe(expected);
+  });
+
+  it("getWalkableDirections skips buildings and the edges of the board", () => {
+    const boardSize = 7;
+    const buildings = [building];
+
+    expect(
+      getWalkableDirections({ coordinate: { x: 2, y: 2 }, boardSize, buildings }),
+    ).toEqual([Direction.up, Direction.down, Direction.left, Direction.right]);
+    expect(
+      getWalkableDirections({ coordinate: { x: 0, y: 0 }, boardSize, buildings }),
+    ).toEqual([Direction.down, Direction.right]);
+    expect(
+      getWalkableDirections({ coordinate: { x: 4, y: 5 }, boardSize, buildings }),
+    ).toEqual([Direction.up, Direction.down, Direction.left]);
   });
 
   it.each([
