@@ -5,6 +5,7 @@ import {
   getCoordinateKey,
   getNextCoordinate,
   isCellWalkable,
+  mapBuildingsByCoordinate,
   mapByCoordinate,
 } from ".";
 
@@ -40,6 +41,15 @@ describe("index", () => {
     expect(podsMap.get(getCoordinateKey(idlePod.coordinate))).toBe(idlePod);
     expect(podsMap.get(getCoordinateKey(activePod.coordinate))).toBe(activePod);
     expect(podsMap.has("0,0")).toBe(false);
+  });
+
+  it("mapBuildingsByCoordinate finds a building by each of its cells", () => {
+    const buildingsMap = mapBuildingsByCoordinate([building]);
+
+    expect(buildingsMap.size).toBe(building.coordinates.length);
+    building.coordinates.forEach((coordinate) =>
+      expect(buildingsMap.get(getCoordinateKey(coordinate))).toBe(building),
+    );
   });
 
   it.each([

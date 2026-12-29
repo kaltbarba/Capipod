@@ -10,12 +10,14 @@ import HoloIcon from "../../assets/holo.svg?react";
 import PortratIcon from "../../assets/portrait.svg?react";
 import ItemButton from "@components/ItemButton";
 
-import { usePlayersStore, useGameStore } from "@store";
+import { useGameStore } from "@store";
 import { getMessage } from "@/messages";
 
 export default function PlayerCard({ player }: { player: Player }) {
-  const { consumeItem, setSelectedItem, players } = usePlayersStore();
-  const { currentPlayerIndex, stage } = useGameStore();
+  const { players, currentPlayerIndex, stage } = useGameStore(
+    (state) => state.game,
+  );
+  const { consumeItem, setSelectedItem } = useGameStore();
 
   const potionItems = useMemo(
     () =>

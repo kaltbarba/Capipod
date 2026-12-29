@@ -1,13 +1,15 @@
 import DieIcon from "../../assets/die.svg?react";
 
 import { TurnStage } from "@types";
-import { usePlayersStore, useGameStore } from "@store";
+import { useGameStore } from "@store";
 import Button from "@components/Button";
 import { getMessage, getMessageString } from "@/messages";
 
 export default function TurnSection() {
-  const { currentPlayerIndex, stage } = useGameStore();
-  const { players, rollDie, finishTurn } = usePlayersStore();
+  const { players, currentPlayerIndex, stage } = useGameStore(
+    (state) => state.game,
+  );
+  const { rollDie, finishTurn } = useGameStore();
 
   const currentPlayer = players[currentPlayerIndex];
 

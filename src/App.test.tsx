@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import App from "./App";
-import { usePlayersStore, useBoardStore, useGameStore } from "@store";
+import { useGameStore } from "@store";
 import { player } from "@fixtures";
 import { TurnStage } from "@types";
-import { renderWithProviders } from "@test";
+import { renderWithProviders, setGame } from "@test";
 import { getMessageString } from "@/messages";
 
 describe("<App />", () => {
@@ -15,70 +15,65 @@ describe("<App />", () => {
     expect(screen.getByText("+ Add Player")).toBeInTheDocument();
   });
 
-  it("initializes buildings data on mount", () => {
-    render(<App />);
-
-    expect(useBoardStore.getState().buildingsMap.size).toBeGreaterThan(0);
-  });
-
   it("moves current player down on ArrowDown", () => {
-    useGameStore.setState({ gameStarted: true, stage: TurnStage.moving });
-    usePlayersStore.getState().setPlayers([{ ...player, stepsRemaining: 3 }]);
+    useGameStore.setState({ gameStarted: true });
+    setGame({
+      stage: TurnStage.moving,
+      players: [{ ...player, stepsRemaining: 3 }],
+    });
 
     renderWithProviders(<App />);
 
     fireEvent.keyDown(screen.getByRole("application"), { key: "ArrowDown" });
 
-    expect(usePlayersStore.getState().players[0].coordinate.y).toBe(1);
+    expect(useGameStore.getState().game.players[0].coordinate.y).toBe(1);
   });
 
   it("moves current player right on ArrowRight", () => {
-    useGameStore.setState({ gameStarted: true, stage: TurnStage.moving });
-    usePlayersStore.getState().setPlayers([{ ...player, stepsRemaining: 3 }]);
+    useGameStore.setState({ gameStarted: true });
+    setGame({
+      stage: TurnStage.moving,
+      players: [{ ...player, stepsRemaining: 3 }],
+    });
 
     renderWithProviders(<App />);
 
     fireEvent.keyDown(screen.getByRole("application"), { key: "ArrowRight" });
 
-    expect(usePlayersStore.getState().players[0].coordinate.x).toBe(1);
+    expect(useGameStore.getState().game.players[0].coordinate.x).toBe(1);
   });
 
   it("moves current player up on ArrowUp", () => {
-    useGameStore.setState({ gameStarted: true, stage: TurnStage.moving });
-    usePlayersStore
-      .getState()
-      .setPlayers([
-        { ...player, coordinate: { x: 0, y: 1 }, stepsRemaining: 3 },
-      ]);
+    useGameStore.setState({ gameStarted: true });
+    setGame({
+      stage: TurnStage.moving,
+      players: [{ ...player, coordinate: { x: 0, y: 1 }, stepsRemaining: 3 }],
+    });
 
     renderWithProviders(<App />);
 
     fireEvent.keyDown(screen.getByRole("application"), { key: "ArrowUp" });
 
-    expect(usePlayersStore.getState().players[0].coordinate.y).toBe(0);
+    expect(useGameStore.getState().game.players[0].coordinate.y).toBe(0);
   });
 
   it("moves current player left on ArrowLeft", () => {
-    useGameStore.setState({ gameStarted: true, stage: TurnStage.moving });
-    usePlayersStore
-      .getState()
-      .setPlayers([
-        { ...player, coordinate: { x: 1, y: 0 }, stepsRemaining: 3 },
-      ]);
+    useGameStore.setState({ gameStarted: true });
+    setGame({
+      stage: TurnStage.moving,
+      players: [{ ...player, coordinate: { x: 1, y: 0 }, stepsRemaining: 3 }],
+    });
 
     renderWithProviders(<App />);
 
     fireEvent.keyDown(screen.getByRole("application"), { key: "ArrowLeft" });
 
-    expect(usePlayersStore.getState().players[0].coordinate.x).toBe(0);
+    expect(useGameStore.getState().game.players[0].coordinate.x).toBe(0);
   });
 
   it("shows winner overlay when there is a winner", () => {
-    useGameStore.setState({
-      gameStarted: true,
-      stage: TurnStage.end,
-      winner: player,
-    });
+    useGameStore.setState({ gameStarted: true });
+    setGame({ stage: TurnStage.end, winner: player });
 
     render(<App />);
 
@@ -88,7 +83,8 @@ describe("<App />", () => {
   });
 
   it("shows elimination overlay when all players are eliminated", () => {
-    useGameStore.setState({ gameStarted: true, stage: TurnStage.end });
+    useGameStore.setState({ gameStarted: true });
+    setGame({ stage: TurnStage.end });
 
     render(<App />);
 
@@ -96,7 +92,8 @@ describe("<App />", () => {
   });
 
   it("shows Play Again button in the game-over overlay", () => {
-    useGameStore.setState({ gameStarted: true, stage: TurnStage.end });
+    useGameStore.setState({ gameStarted: true });
+    setGame({ stage: TurnStage.end });
 
     render(<App />);
 
@@ -106,19 +103,15 @@ describe("<App />", () => {
   });
 
   it("clicking Play Again resets stage and winner", () => {
-    useGameStore.setState({
-      gameStarted: true,
-      stage: TurnStage.end,
-      winner: player,
-    });
-    usePlayersStore.setState({ players: [player] });
+    useGameStore.setState({ gameStarted: true });
+    setGame({ stage: TurnStage.end, winner: player, players: [player] });
 
     renderWithProviders(<App />);
 
     fireEvent.click(screen.getByRole("button", { name: /play again/i }));
 
-    expect(useGameStore.getState().stage).toBe(TurnStage.start);
-    expect(useGameStore.getState().winner).toBeUndefined();
+    expect(useGameStore.getState().game.stage).toBe(TurnStage.start);
+    expect(useGameStore.getState().game.winner).toBeUndefined();
   });
 
   it("does not show winner overlay without a winner", () => {
@@ -131,7 +124,7 @@ describe("<App />", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("places pods and items on game start", () => {
+  it("places pods, items and buildings on game start", () => {
     renderWithProviders(<App />);
 
     const addPlayer = (name: string) => {
@@ -146,7 +139,8 @@ describe("<App />", () => {
     addPlayer("Andres");
     fireEvent.click(screen.getByText("Start Game"));
 
-    expect(useBoardStore.getState().pods.length).toBeGreaterThan(0);
-    expect(useBoardStore.getState().itemsMap.size).toBeGreaterThan(0);
+    expect(useGameStore.getState().game.pods.length).toBeGreaterThan(0);
+    expect(useGameStore.getState().game.itemsMap.size).toBeGreaterThan(0);
+    expect(useGameStore.getState().game.buildingsMap.size).toBeGreaterThan(0);
   });
 });

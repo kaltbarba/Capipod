@@ -34,6 +34,17 @@ export const mapByCoordinate = <T extends { coordinate: Coordinate }>(
     elements.map((element) => [getCoordinateKey(element.coordinate), element]),
   );
 
+export const mapBuildingsByCoordinate = (
+  buildings: Building[],
+): Map<CoordinateKey, Building> =>
+  new Map(
+    buildings.flatMap((building) =>
+      building.coordinates.map(
+        (coordinate) => [getCoordinateKey(coordinate), building] as const,
+      ),
+    ),
+  );
+
 export const isCellWalkable = ({
   coordinate,
   boardSize,
