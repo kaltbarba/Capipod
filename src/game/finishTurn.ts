@@ -1,7 +1,7 @@
 import {
   PodState,
   TurnStage,
-  type ActionResult,
+  type GameActionResult,
   type GameState,
   type Player,
   type Pod,
@@ -31,7 +31,7 @@ function tickPods(pods: Pod[]): Pod[] {
   });
 }
 
-export function finishTurn(game: GameState): ActionResult {
+export function finishTurn(game: GameState): GameActionResult {
   const player = getCurrentPlayer(game);
   if (!player) return { game, logs: [] };
 

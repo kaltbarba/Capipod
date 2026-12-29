@@ -2,7 +2,7 @@ import { DIE_SIDES } from "@/constants";
 import { logEntry } from "@utils";
 import {
   TurnStage,
-  type ActionResult,
+  type GameActionResult,
   type GameState,
   type Player,
 } from "@types";
@@ -14,7 +14,7 @@ export function rollDie({
 }: {
   game: GameState;
   random?: () => number;
-}): ActionResult {
+}): GameActionResult {
   const player = getCurrentPlayer(game);
   if (!player) return { game, logs: [] };
 

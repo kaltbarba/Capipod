@@ -119,7 +119,7 @@ export type GameState = {
   items: GameItem[];
 };
 
-export type ActionResult = {
+export type GameActionResult = {
   game: GameState;
   logs: LogEntry[];
 };
