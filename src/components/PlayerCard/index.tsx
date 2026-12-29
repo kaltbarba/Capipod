@@ -40,6 +40,9 @@ export default function PlayerCard({ player }: { player: Player }) {
     [currentPlayerIndex, player.id, players],
   );
 
+  const areItemsDisabled =
+    stage === TurnStage.end || !isPlayerTurn || player.healthPoints <= 0;
+
   return (
     <div
       aria-label={`${player.name}${player.healthPoints <= 0 ? ", eliminated" : isPlayerTurn ? ", your turn" : ""}`}
@@ -78,7 +81,7 @@ export default function PlayerCard({ player }: { player: Player }) {
         <ItemButton
           quantity={potionItems.length}
           iconComponent={PotionIcon}
-          isDisabled={Boolean(stage === TurnStage.end || !isPlayerTurn)}
+          isDisabled={areItemsDisabled}
           label={getMessage("potionItem")}
           description={getMessage("potionItemDescription")}
           onClick={() =>
@@ -90,7 +93,7 @@ export default function PlayerCard({ player }: { player: Player }) {
         <ItemButton
           quantity={rockItems.length}
           iconComponent={RockIcon}
-          isDisabled={Boolean(stage === TurnStage.end || !isPlayerTurn)}
+          isDisabled={areItemsDisabled}
           label={getMessage("rockItem")}
           description={getMessage("rockItemDescription")}
           onClick={() =>
@@ -101,7 +104,7 @@ export default function PlayerCard({ player }: { player: Player }) {
         <ItemButton
           quantity={holoItems.length}
           iconComponent={HoloIcon}
-          isDisabled={Boolean(stage === TurnStage.end || !isPlayerTurn)}
+          isDisabled={areItemsDisabled}
           label={getMessage("holoItem")}
           description={getMessage("holoItemDescription")}
           onClick={() =>

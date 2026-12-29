@@ -72,7 +72,7 @@ const useBoardStore = create<BoardState>((set) => ({
   activatePod: (coordinateKey) => {
     set((state) => {
       const pod = state.podsMap.get(coordinateKey);
-      if (!pod) return {};
+      if (!pod || pod.state === PodState.disabled) return {};
       const updatedPod = {
         ...pod,
         state: PodState.active,

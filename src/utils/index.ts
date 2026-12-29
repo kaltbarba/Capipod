@@ -1,4 +1,4 @@
-import type { Coordinate, CoordinateKey } from "@types";
+import type { Building, Coordinate, CoordinateKey } from "@types";
 import { Direction } from "@types";
 
 export * as logEntry from "./logEntry";
@@ -26,3 +26,28 @@ export const getNextCoordinate = ({
 
 export const getCoordinateKey = (coordinate: Coordinate): CoordinateKey =>
   `${coordinate.x},${coordinate.y}`;
+
+/** Cells reachable by a throw in a straight line. Buildings block the path. */
+export const getThrowableCoordinateKeys = ({
+  origin,
+  range,
+  buildingsMap,
+}: {
+  origin: Coordinate;
+  range: number;
+  buildingsMap: ReadonlyMap<CoordinateKey, Building>;
+}): Set<CoordinateKey> => {
+  const throwableKeys = new Set<CoordinateKey>();
+
+  for (const direction of Object.values(Direction)) {
+    for (let steps = 1; steps <= range; steps++) {
+      const key = getCoordinateKey(
+        getNextCoordinate({ coordinate: origin, direction, steps }),
+      );
+      if (buildingsMap.has(key)) break;
+      throwableKeys.add(key);
+    }
+  }
+
+  return throwableKeys;
+};

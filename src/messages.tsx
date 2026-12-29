@@ -35,8 +35,9 @@ export const messages = {
     durationIcon,
   }: Record<string, ReactNode>) => (
     <>
-      Active pods deal {damageIcon} damage each turn they remain active for{" "}
-      {durationIcon} turns.
+      Stepping onto a pod activates it and deals {damageIcon} damage. It stays
+      active for {durationIcon} turns, counting every player's turn, and hurts
+      anyone who steps onto it.
     </>
   ),
 
