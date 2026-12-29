@@ -123,27 +123,3 @@ export type GameActionResult = {
   game: GameState;
   logs: LogEntry[];
 };
-
-export type EffectContext = {
-  effect: Effect;
-  game: GameState;
-  player: Player;
-  direction?: Direction;
-  coordinate?: Coordinate;
-};
-
-export type EffectResult = {
-  playerUpdate?: Partial<Player>;
-  gameUpdate?: Partial<Pick<GameState, "pods" | "podsRevealed">>;
-  log?: LogEntry;
-};
-
-export type EffectHandler = {
-  [k in EffectType]: (ctx: {
-    effect: Extract<Effect, { type: k }>;
-    game: GameState;
-    player: Player;
-    direction?: Direction;
-    coordinate?: Coordinate;
-  }) => EffectResult;
-};

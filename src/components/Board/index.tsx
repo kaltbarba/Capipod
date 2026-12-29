@@ -48,8 +48,7 @@ export default function Board({
     buildings,
     shelterCoordinate,
   } = useGameStore((state) => state.game);
-  const { selectedItem, consumeItem, setSelectedItem, movePlayer } =
-    useGameStore();
+  const { selectedItem, consumeItem, movePlayer } = useGameStore();
 
   const playersMap = useMemo(() => mapByCoordinate(players), [players]);
   const podsMap = useMemo(() => mapByCoordinate(pods), [pods]);
@@ -273,9 +272,8 @@ export default function Board({
       if (!item) return;
 
       consumeItem({ itemId: item.id, coordinate });
-      setSelectedItem(null);
     },
-    [consumeItem, setSelectedItem],
+    [consumeItem],
   );
 
   return (

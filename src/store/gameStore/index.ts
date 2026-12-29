@@ -2,9 +2,11 @@ import { create } from "zustand";
 
 import { BOARD_SIZE, SHELTER_COORDINATE } from "@/constants";
 import buildings from "@/data/buildings";
+import { consumeItem } from "@/game/consumeItem";
 import { createGame } from "@/game/createGame";
 import { finishTurn } from "@/game/finishTurn";
 import { getCurrentPlayer, replacePlayer } from "@/game/players";
+import { activatePod, findPod } from "@/game/pods";
 import { rollDie } from "@/game/rollDie";
 
 import logStore from "../logStore";
@@ -12,7 +14,6 @@ import logStore from "../logStore";
 import {
   getCoordinateKey,
   getNextCoordinate,
-  getThrowableCoordinateKeys,
   isCellWalkable,
   logEntry,
 } from "@utils";
@@ -20,14 +21,9 @@ import {
 import {
   Direction,
   TurnStage,
-  EffectType,
   Trigger,
   PodState,
   type Coordinate,
-  type CoordinateKey,
-  type EffectContext,
-  type EffectHandler,
-  type EffectResult,
   type GameItem,
   type GameState,
   type LogEntry,
@@ -71,28 +67,6 @@ const emptyGame: GameState = {
 
 function addLog(log: LogEntry) {
   logStore.getState().addLog(log);
-}
-
-function findPod({
-  pods,
-  coordinateKey,
-}: {
-  pods: Pod[];
-  coordinateKey: CoordinateKey;
-}): Pod | undefined {
-  return pods.find((pod) => getCoordinateKey(pod.coordinate) === coordinateKey);
-}
-
-function activatePod({ pods, podId }: { pods: Pod[]; podId: Pod["id"] }): Pod[] {
-  return pods.map((pod) =>
-    pod.id === podId
-      ? {
-          ...pod,
-          state: PodState.active,
-          activeTurnsRemaining: pod.duration,
-        }
-      : pod,
-  );
 }
 
 function disableAllPods(pods: Pod[]): Pod[] {
@@ -142,59 +116,6 @@ function isMovingAllowed({
     buildings: game.buildings,
   });
 }
-
-function isItemUseAllowed({
-  game,
-  player,
-  item,
-  coordinate,
-}: {
-  game: GameState;
-  player: Player;
-  item: GameItem;
-  coordinate?: Coordinate;
-}): boolean {
-  if (player.healthPoints <= 0) return false;
-  if (item.effect.type !== EffectType.activatePod) return true;
-  if (!coordinate) return false;
-
-  return getThrowableCoordinateKeys({
-    origin: player.coordinate,
-    range: item.effect.range,
-    buildings: game.buildings,
-  }).has(getCoordinateKey(coordinate));
-}
-
-const effectHandler: EffectHandler = {
-  [EffectType.heal]: ({ player, effect }) => ({
-    playerUpdate: { healthPoints: player.healthPoints + effect.amount },
-    log: logEntry.playerHealed({
-      amount: effect.amount,
-      playerName: player.name,
-    }),
-  }),
-  [EffectType.activatePod]: ({ game, player, coordinate }) => {
-    if (!coordinate) return {};
-
-    const pod = findPod({
-      pods: game.pods,
-      coordinateKey: getCoordinateKey(coordinate),
-    });
-    if (!pod || pod.state === PodState.disabled) return {};
-
-    return {
-      gameUpdate: { pods: activatePod({ pods: game.pods, podId: pod.id }) },
-      log: logEntry.podActivated({
-        playerName: player.name,
-        podName: pod.name,
-      }),
-    };
-  },
-  [EffectType.revealPods]: () => ({
-    gameUpdate: { podsRevealed: true },
-    log: logEntry.allPodsRevealed(),
-  }),
-};
 
 function takePodDamage({ player, pod }: { player: Player; pod: Pod }): Player {
   const healthPoints = player.healthPoints - pod.damage;
@@ -333,37 +254,13 @@ const useGameStore = create<GameStore>((set, get) => ({
   },
 
   consumeItem: ({ itemId, coordinate }) => {
-    const { game } = get();
-    const player = getCurrentPlayer(game);
-    const item = player?.inventory.find(({ id }) => id === itemId);
-    if (!player || !item) return;
-    if (!isItemUseAllowed({ game, player, item, coordinate })) return;
-
-    const handler = effectHandler[item.effect.type] as (
-      ctx: EffectContext,
-    ) => EffectResult;
-    const { playerUpdate, gameUpdate, log } = handler({
-      effect: item.effect,
-      game,
-      player,
+    const { game, logs } = consumeItem({
+      game: get().game,
+      itemId,
       coordinate,
     });
-
-    const updatedPlayer: Player = {
-      ...player,
-      ...playerUpdate,
-      inventory: player.inventory.filter((i) => i.id !== item.id),
-    };
-
-    set({
-      game: {
-        ...game,
-        ...gameUpdate,
-        players: replacePlayer({ players: game.players, updatedPlayer }),
-      },
-      selectedItem: null,
-    });
-    if (log) addLog(log);
+    set({ game, selectedItem: null });
+    logs.forEach(addLog);
   },
 
   finishTurn: () => {
