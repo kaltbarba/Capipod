@@ -119,6 +119,11 @@ export type GameState = {
   items: GameItem[];
 };
 
+export type ActionResult = {
+  game: GameState;
+  logs: LogEntry[];
+};
+
 export type EffectContext = {
   effect: Effect;
   game: GameState;

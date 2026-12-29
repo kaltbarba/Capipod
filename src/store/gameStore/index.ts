@@ -1,8 +1,11 @@
 import { create } from "zustand";
 
-import { BOARD_SIZE, DIE_SIDES, SHELTER_COORDINATE } from "@/constants";
+import { BOARD_SIZE, SHELTER_COORDINATE } from "@/constants";
 import buildings from "@/data/buildings";
 import { createGame } from "@/game/createGame";
+import { finishTurn } from "@/game/finishTurn";
+import { getCurrentPlayer, replacePlayer } from "@/game/players";
+import { rollDie } from "@/game/rollDie";
 
 import logStore from "../logStore";
 
@@ -70,34 +73,6 @@ function addLog(log: LogEntry) {
   logStore.getState().addLog(log);
 }
 
-function getCurrentPlayer({
-  players,
-  currentPlayerIndex,
-}: GameState): Player | undefined {
-  return players[currentPlayerIndex];
-}
-
-function getNextPlayerIndex({
-  players,
-  currentPlayerIndex,
-}: GameState): number {
-  for (let offset = 1; offset <= players.length; offset++) {
-    const index = (currentPlayerIndex + offset) % players.length;
-    if (players[index].healthPoints > 0) return index;
-  }
-  return currentPlayerIndex;
-}
-
-function replacePlayer({
-  players,
-  updatedPlayer,
-}: {
-  players: Player[];
-  updatedPlayer: Player;
-}): Player[] {
-  return players.map((p) => (p.id === updatedPlayer.id ? updatedPlayer : p));
-}
-
 function findPod({
   pods,
   coordinateKey,
@@ -118,18 +93,6 @@ function activatePod({ pods, podId }: { pods: Pod[]; podId: Pod["id"] }): Pod[] 
         }
       : pod,
   );
-}
-
-function tickPods(pods: Pod[]): Pod[] {
-  return pods.map((pod) => {
-    if (pod.state !== PodState.active) return pod;
-    const activeTurnsRemaining = pod.activeTurnsRemaining - 1;
-    return {
-      ...pod,
-      activeTurnsRemaining,
-      state: activeTurnsRemaining <= 0 ? PodState.disabled : PodState.active,
-    };
-  });
 }
 
 function disableAllPods(pods: Pod[]): Pod[] {
@@ -299,23 +262,9 @@ const useGameStore = create<GameStore>((set, get) => ({
   },
 
   rollDie: () => {
-    const { game } = get();
-    const player = getCurrentPlayer(game);
-    if (!player) return;
-
-    const die = Math.floor(Math.random() * DIE_SIDES) + 1;
-    const updatedPlayer: Player = { ...player, die, stepsRemaining: die };
-
-    set({
-      game: {
-        ...game,
-        stage: TurnStage.moving,
-        players: replacePlayer({ players: game.players, updatedPlayer }),
-      },
-    });
-    addLog(
-      logEntry.playerRolledDie({ playerName: player.name, dieValue: die }),
-    );
+    const { game, logs } = rollDie({ game: get().game });
+    set({ game });
+    logs.forEach(addLog);
   },
 
   movePlayer: (direction) => {
@@ -418,22 +367,9 @@ const useGameStore = create<GameStore>((set, get) => ({
   },
 
   finishTurn: () => {
-    const { game } = get();
-    const player = getCurrentPlayer(game);
-    if (!player) return;
-
-    const updatedPlayer: Player = { ...player, die: 0, stepsRemaining: 0 };
-
-    set({
-      game: {
-        ...game,
-        stage: TurnStage.start,
-        pods: tickPods(game.pods),
-        players: replacePlayer({ players: game.players, updatedPlayer }),
-        currentPlayerIndex: getNextPlayerIndex(game),
-      },
-      selectedItem: null,
-    });
+    const { game, logs } = finishTurn(get().game);
+    set({ game, selectedItem: null });
+    logs.forEach(addLog);
   },
 
   selectedItem: null,
