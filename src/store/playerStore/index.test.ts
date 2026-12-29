@@ -12,20 +12,15 @@ import {
   activePod,
   disabledPod,
 } from "../../test/fixtures";
-import { getCoordinateKey } from "../../utils";
 import { TurnStage, Direction, PodState } from "../../types";
 
 describe("playerStore", () => {
-  it("setPlayers sets players and playersMap", () => {
+  it("setPlayers sets players", () => {
     expect(playerStore.getState().players.length).toBe(0);
 
     playerStore.getState().setPlayers([player]);
     expect(playerStore.getState().players.length).toBe(1);
-    expect(
-      playerStore
-        .getState()
-        .playersMap.get(getCoordinateKey(player.coordinate)),
-    ).toBe(player);
+    expect(playerStore.getState().players[0]).toBe(player);
   });
 
   it("setSelectedItem sets and clears selectedItem", () => {
@@ -133,10 +128,7 @@ describe("playerStore", () => {
       player.healthPoints - podAtNextCoordinate.damage,
     );
 
-    const pod = boardStore
-      .getState()
-      .podsMap.get(getCoordinateKey(podAtNextCoordinate.coordinate));
-    expect(pod?.state).toBe(PodState.active);
+    expect(boardStore.getState().pods[0].state).toBe(PodState.active);
   });
 
   it("movePlayer does not take damage from disabled pod on landing", () => {
@@ -241,10 +233,7 @@ describe("playerStore", () => {
       coordinate: podInRange.coordinate,
     });
 
-    const pod = boardStore
-      .getState()
-      .podsMap.get(getCoordinateKey(podInRange.coordinate));
-    expect(pod?.state).toBe(PodState.active);
+    expect(boardStore.getState().pods[0].state).toBe(PodState.active);
   });
 
   it("consumeItem with rock does nothing when no pod at coordinate", () => {

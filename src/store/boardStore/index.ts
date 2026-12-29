@@ -10,7 +10,6 @@ interface BoardState {
   size: number;
 
   pods: Pod[];
-  podsMap: Map<CoordinateKey, Pod>;
   setPods: (pods: Pod[]) => void;
 
   buildings: Building[];
@@ -28,15 +27,10 @@ interface BoardState {
   disableAllPods: () => void;
 }
 
-function buildPodsMap(pods: Pod[]): Map<CoordinateKey, Pod> {
-  return new Map(pods.map((pod) => [getCoordinateKey(pod.coordinate), pod]));
-}
-
 const useBoardStore = create<BoardState>((set) => ({
   size: BOARD_SIZE,
   pods: [],
-  podsMap: new Map(),
-  setPods: (pods) => set({ pods, podsMap: buildPodsMap(pods) }),
+  setPods: (pods) => set({ pods }),
 
   buildings: [],
   buildingsMap: new Map(),
@@ -70,17 +64,18 @@ const useBoardStore = create<BoardState>((set) => ({
     });
   },
   activatePod: (coordinateKey) => {
-    set((state) => {
-      const pod = state.podsMap.get(coordinateKey);
-      if (!pod || pod.state === PodState.disabled) return {};
-      const updatedPod = {
-        ...pod,
-        state: PodState.active,
-        activeTurnsRemaining: pod.duration,
-      };
-      const pods = state.pods.map((p) => (p.id === pod.id ? updatedPod : p));
-      return { pods, podsMap: buildPodsMap(pods) };
-    });
+    set((state) => ({
+      pods: state.pods.map((pod) =>
+        getCoordinateKey(pod.coordinate) === coordinateKey &&
+        pod.state !== PodState.disabled
+          ? {
+              ...pod,
+              state: PodState.active,
+              activeTurnsRemaining: pod.duration,
+            }
+          : pod,
+      ),
+    }));
   },
   disableAllPods: () => {
     set((state) => {
@@ -91,7 +86,7 @@ const useBoardStore = create<BoardState>((set) => ({
         duration: 0,
       }));
 
-      return { pods, podsMap: buildPodsMap(pods) };
+      return { pods };
     });
   },
   tickPods: () => {
@@ -106,7 +101,7 @@ const useBoardStore = create<BoardState>((set) => ({
             activeTurnsRemaining <= 0 ? PodState.disabled : PodState.active,
         };
       });
-      return { pods, podsMap: buildPodsMap(pods) };
+      return { pods };
     });
   },
 }));

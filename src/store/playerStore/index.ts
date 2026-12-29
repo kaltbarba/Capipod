@@ -37,7 +37,6 @@ type ConsumeItemParams = {
 interface PlayerState {
   players: Player[];
   setPlayers: (players: Player[]) => void;
-  playersMap: Map<CoordinateKey, Player>;
 
   rollDie: () => void;
   movePlayer: (direction: Direction) => void;
@@ -53,6 +52,12 @@ function getCurrentPlayer(): Player | undefined {
   return usePlayersStore.getState().players[
     gameStore.getState().currentPlayerIndex
   ];
+}
+
+function findPod(coordinateKey: CoordinateKey): Pod | undefined {
+  return boardStore
+    .getState()
+    .pods.find((pod) => getCoordinateKey(pod.coordinate) === coordinateKey);
 }
 
 function isMovingAllowed({
@@ -198,13 +203,7 @@ function replacePlayer({
 
 const usePlayersStore = create<PlayerState>((set, get) => ({
   players: [],
-  playersMap: new Map(),
-  setPlayers: (players) => {
-    const playersMap = new Map<CoordinateKey, Player>(
-      players.map((player) => [getCoordinateKey(player.coordinate), player]),
-    );
-    set({ players, playersMap });
-  },
+  setPlayers: (players) => set({ players }),
 
   consumeItem: ({ itemId, coordinate }) => {
     const player = getCurrentPlayer();
@@ -230,10 +229,11 @@ const usePlayersStore = create<PlayerState>((set, get) => ({
     if (effectResult.log) logStore.getState().addLog(effectResult.log);
 
     if (effectResult.boardUpdate?.activatePod) {
-      const boardState = boardStore.getState();
-      const pod = boardState.podsMap.get(effectResult.boardUpdate.activatePod);
+      const pod = findPod(effectResult.boardUpdate.activatePod);
       if (pod && pod.state !== PodState.disabled) {
-        boardState.activatePod(effectResult.boardUpdate.activatePod);
+        boardStore
+          .getState()
+          .activatePod(effectResult.boardUpdate.activatePod);
         logStore.getState().addLog(
           logEntry.podActivated({
             playerName: player.name,
@@ -243,9 +243,10 @@ const usePlayersStore = create<PlayerState>((set, get) => ({
       }
     }
 
-    // gotta use get().setplayers instead of set(players) directly cuz there the map gets updated and my components are consuming it
-    get().setPlayers(replacePlayer({ players: get().players, updatedPlayer }));
-    set({ selectedItem: null });
+    set((state) => ({
+      players: replacePlayer({ players: state.players, updatedPlayer }),
+      selectedItem: null,
+    }));
   },
 
   rollDie: () => {
@@ -294,7 +295,7 @@ const usePlayersStore = create<PlayerState>((set, get) => ({
       }),
     );
 
-    const podAtCoordinate = boardState.podsMap.get(nextCoordinateKey);
+    const podAtCoordinate = findPod(nextCoordinateKey);
     if (podAtCoordinate) {
       updatedPlayer = handlePodInteraction({
         player: updatedPlayer,

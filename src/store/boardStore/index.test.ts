@@ -53,28 +53,20 @@ describe("boardStore - items", () => {
 });
 
 describe("boardStore - pods", () => {
-  it("setPods sets podsMap", () => {
+  it("setPods sets pods", () => {
     expect(boardStore.getState().pods.length).toBe(0);
 
     boardStore.getState().setPods([idlePod]);
     expect(boardStore.getState().pods.length).toBe(1);
-    expect(
-      boardStore.getState().podsMap.get(getCoordinateKey(idlePod.coordinate)),
-    ).toBe(idlePod);
+    expect(boardStore.getState().pods[0]).toBe(idlePod);
   });
 
   it("activatePod actives pod at coordinate", () => {
     boardStore.getState().setPods([idlePod]);
-    expect(
-      boardStore.getState().podsMap.get(getCoordinateKey(idlePod.coordinate))
-        ?.state,
-    ).toBe(PodState.idle);
+    expect(boardStore.getState().pods[0].state).toBe(PodState.idle);
 
     boardStore.getState().activatePod(getCoordinateKey(idlePod.coordinate));
-    expect(
-      boardStore.getState().podsMap.get(getCoordinateKey(idlePod.coordinate))
-        ?.state,
-    ).toBe(PodState.active);
+    expect(boardStore.getState().pods[0].state).toBe(PodState.active);
   });
 
   it("activatePod does nothing when no pod exists at coordinate", () => {
@@ -97,40 +89,22 @@ describe("boardStore - pods", () => {
 
   it("disableAllPods", () => {
     boardStore.getState().setPods([activePod]);
-    expect(
-      boardStore.getState().podsMap.get(getCoordinateKey(activePod.coordinate))
-        ?.state,
-    ).toBe(PodState.active);
+    expect(boardStore.getState().pods[0].state).toBe(PodState.active);
 
     boardStore.getState().disableAllPods();
-    expect(
-      boardStore.getState().podsMap.get(getCoordinateKey(activePod.coordinate))
-        ?.state,
-    ).toBe(PodState.disabled);
+    expect(boardStore.getState().pods[0].state).toBe(PodState.disabled);
   });
 
   it("tickPods reduces active pods activeTurnsRemaining", () => {
     boardStore.getState().setPods([idlePod, activePod]);
-    expect(
-      boardStore.getState().podsMap.get(getCoordinateKey(activePod.coordinate))
-        ?.activeTurnsRemaining,
-    ).toBe(3);
+    expect(boardStore.getState().pods[1].activeTurnsRemaining).toBe(3);
 
     boardStore.getState().tickPods();
     boardStore.getState().tickPods();
-    expect(
-      boardStore.getState().podsMap.get(getCoordinateKey(activePod.coordinate))
-        ?.activeTurnsRemaining,
-    ).toBe(1);
+    expect(boardStore.getState().pods[1].activeTurnsRemaining).toBe(1);
 
     boardStore.getState().tickPods();
-    expect(
-      boardStore.getState().podsMap.get(getCoordinateKey(activePod.coordinate))
-        ?.activeTurnsRemaining,
-    ).toBe(0);
-    expect(
-      boardStore.getState().podsMap.get(getCoordinateKey(activePod.coordinate))
-        ?.state,
-    ).toBe(PodState.disabled);
+    expect(boardStore.getState().pods[1].activeTurnsRemaining).toBe(0);
+    expect(boardStore.getState().pods[1].state).toBe(PodState.disabled);
   });
 });

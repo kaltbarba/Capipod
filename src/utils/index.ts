@@ -27,6 +27,13 @@ export const getNextCoordinate = ({
 export const getCoordinateKey = (coordinate: Coordinate): CoordinateKey =>
   `${coordinate.x},${coordinate.y}`;
 
+export const mapByCoordinate = <T extends { coordinate: Coordinate }>(
+  elements: T[],
+): Map<CoordinateKey, T> =>
+  new Map(
+    elements.map((element) => [getCoordinateKey(element.coordinate), element]),
+  );
+
 export const isCellWalkable = ({
   coordinate,
   boardSize,

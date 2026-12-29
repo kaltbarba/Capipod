@@ -146,7 +146,7 @@ describe("<App />", () => {
     addPlayer("Andres");
     fireEvent.click(screen.getByText("Start Game"));
 
-    expect(useBoardStore.getState().podsMap.size).toBeGreaterThan(0);
+    expect(useBoardStore.getState().pods.length).toBeGreaterThan(0);
     expect(useBoardStore.getState().itemsMap.size).toBeGreaterThan(0);
   });
 });
