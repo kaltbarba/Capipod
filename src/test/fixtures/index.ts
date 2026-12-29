@@ -1,5 +1,18 @@
-import type { Pod, Player, GameItem, Building, LogEntry } from "../../types";
-import { PodState, ItemCategory, EffectType, Trigger } from "../../types";
+import type {
+  Pod,
+  Player,
+  GameItem,
+  GameState,
+  Building,
+  LogEntry,
+} from "../../types";
+import {
+  PodState,
+  ItemCategory,
+  EffectType,
+  Trigger,
+  TurnStage,
+} from "../../types";
 
 export const idlePod: Pod = {
   id: "pod-1",
@@ -76,6 +89,19 @@ export const building: Building = {
     { x: 5, y: 5 },
     { x: 5, y: 6 },
   ],
+};
+
+export const emptyGame: GameState = {
+  players: [],
+  currentPlayerIndex: 0,
+  stage: TurnStage.start,
+  winnerId: null,
+  boardSize: 7,
+  shelterCoordinate: { x: 6, y: 6 },
+  buildings: [],
+  pods: [],
+  podsRevealed: false,
+  items: [],
 };
 
 export const logEntry: LogEntry = {

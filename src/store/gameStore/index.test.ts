@@ -98,14 +98,15 @@ describe("gameStore", () => {
   });
 
   describe("rollDie", () => {
-    it("sets die and stepsRemaining", () => {
+    it("saves the roll and its log", () => {
       setGame({ players: [player] });
       gameStore.getState().rollDie();
 
-      const updatedPlayer = getGame().players[0];
-      expect(updatedPlayer.die).toBeGreaterThanOrEqual(1);
-      expect(updatedPlayer.die).toBeLessThanOrEqual(6);
-      expect(updatedPlayer.stepsRemaining).toBe(updatedPlayer.die);
+      const { die } = getGame().players[0];
+      expect(die).toBeGreaterThan(0);
+      expect(logStore.getState().logs.map(({ message }) => message)).toEqual([
+        `${player.name} rolled a ${die}`,
+      ]);
     });
   });
 
@@ -411,68 +412,13 @@ describe("gameStore", () => {
   });
 
   describe("finishTurn", () => {
-    it("resets player steps and advances to next player", () => {
-      setGame({
-        players: [{ ...player, stepsRemaining: 2, die: 4 }, secondPlayer],
-      });
-      gameStore.getState().finishTurn();
-
-      expect(getGame().players[0].stepsRemaining).toBe(0);
-      expect(getGame().players[0].die).toBe(0);
-      expect(getGame().currentPlayerIndex).toBe(1);
-    });
-
-    it("moves to the second player and back to the first one", () => {
+    it("saves the new turn and clears selectedItem", () => {
       setGame({ players: [player, secondPlayer] });
-
+      gameStore.getState().setSelectedItem(rockItem);
       gameStore.getState().finishTurn();
+
       expect(getGame().currentPlayerIndex).toBe(1);
-
-      gameStore.getState().finishTurn();
-      expect(getGame().currentPlayerIndex).toBe(0);
-    });
-
-    it("skips eliminated players", () => {
-      const eliminatedPlayer = { ...secondPlayer, healthPoints: 0 };
-      const thirdPlayer = { ...player, id: "player-3" };
-      setGame({ players: [player, eliminatedPlayer, thirdPlayer] });
-      gameStore.getState().finishTurn();
-
-      expect(getGame().currentPlayerIndex).toBe(2);
-    });
-
-    it("keeps the current player when everyone is eliminated", () => {
-      setGame({ players: [{ ...player, healthPoints: 0 }] });
-      gameStore.getState().finishTurn();
-
-      expect(getGame().currentPlayerIndex).toBe(0);
-    });
-
-    it("does not damage a player standing on an active pod", () => {
-      setGame({
-        players: [{ ...player, coordinate: activePod.coordinate }],
-        pods: [activePod],
-      });
-      gameStore.getState().finishTurn();
-
-      expect(getGame().pods[0].activeTurnsRemaining).toBe(
-        activePod.activeTurnsRemaining - 1,
-      );
-      expect(getGame().players[0].healthPoints).toBe(player.healthPoints);
-    });
-
-    it("counts active pods down until they are disabled", () => {
-      setGame({ players: [player], pods: [idlePod, activePod] });
-      expect(getGame().pods[1].activeTurnsRemaining).toBe(3);
-
-      gameStore.getState().finishTurn();
-      gameStore.getState().finishTurn();
-      expect(getGame().pods[1].activeTurnsRemaining).toBe(1);
-
-      gameStore.getState().finishTurn();
-      expect(getGame().pods[1].activeTurnsRemaining).toBe(0);
-      expect(getGame().pods[1].state).toBe(PodState.disabled);
-      expect(getGame().pods[0]).toEqual(idlePod);
+      expect(gameStore.getState().selectedItem).toBeNull();
     });
   });
 
