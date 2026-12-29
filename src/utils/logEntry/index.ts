@@ -93,13 +93,3 @@ export function playerEliminated({
 }): LogEntry {
   return createLogEntry(`${playerName} was eliminated`);
 }
-
-export function playerUsedItem({
-  playerName,
-  itemName,
-}: {
-  playerName: string;
-  itemName: string;
-}): LogEntry {
-  return createLogEntry(`${playerName} used ${itemName}`);
-}
