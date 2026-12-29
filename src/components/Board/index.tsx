@@ -5,6 +5,7 @@ import {
   getCoordinateKey,
   getThrowableCoordinateKeys,
   isCellWalkable,
+  mapBuildingsByCoordinate,
   mapByCoordinate,
 } from "@utils";
 
@@ -43,8 +44,8 @@ export default function Board({
     stage,
     pods,
     podsRevealed,
-    itemsMap,
-    buildingsMap,
+    items,
+    buildings,
     shelterCoordinate,
   } = useGameStore((state) => state.game);
   const { selectedItem, consumeItem, setSelectedItem, movePlayer } =
@@ -52,6 +53,11 @@ export default function Board({
 
   const playersMap = useMemo(() => mapByCoordinate(players), [players]);
   const podsMap = useMemo(() => mapByCoordinate(pods), [pods]);
+  const itemsMap = useMemo(() => mapByCoordinate(items), [items]);
+  const buildingsMap = useMemo(
+    () => mapBuildingsByCoordinate(buildings),
+    [buildings],
+  );
 
   const currentPlayerKey = useMemo(
     () =>
@@ -73,12 +79,12 @@ export default function Board({
       Direction.right,
     ]) {
       const next = getNextCoordinate({ coordinate, direction });
-      if (!isCellWalkable({ coordinate: next, boardSize: size, buildingsMap })) {
+      if (!isCellWalkable({ coordinate: next, boardSize: size, buildings })) {
         blocked.add(direction);
       }
     }
     return blocked;
-  }, [players, currentPlayerIndex, size, buildingsMap]);
+  }, [players, currentPlayerIndex, size, buildings]);
 
   const throwableCoordinateKeys = useMemo(() => {
     if (!players.length || selectedItem?.effect.type !== EffectType.activatePod)
@@ -87,9 +93,9 @@ export default function Board({
     return getThrowableCoordinateKeys({
       origin: players[currentPlayerIndex].coordinate,
       range: selectedItem.effect.range,
-      buildingsMap,
+      buildings,
     });
-  }, [players, selectedItem, currentPlayerIndex, buildingsMap]);
+  }, [players, selectedItem, currentPlayerIndex, buildings]);
 
   const currentPlayer = players[currentPlayerIndex];
   const canMove =
@@ -162,7 +168,7 @@ export default function Board({
         return isCellWalkable({
           coordinate: adj,
           boardSize: size,
-          buildingsMap,
+          buildings,
         });
       });
 
@@ -176,7 +182,7 @@ export default function Board({
 
       return parts.join(". ");
     },
-    [shelterCoordinate, itemsMap, podsMap, buildingsMap, size],
+    [shelterCoordinate, itemsMap, podsMap, buildings, size],
   );
 
   const handleMove = useCallback(

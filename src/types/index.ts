@@ -110,13 +110,13 @@ export type GameState = {
   players: Player[];
   currentPlayerIndex: number;
   stage: TurnStage;
-  winner?: Player;
+  winnerId: Player["id"] | null;
   boardSize: number;
   shelterCoordinate: Coordinate;
-  buildingsMap: Map<CoordinateKey, Building>;
+  buildings: Building[];
   pods: Pod[];
   podsRevealed: boolean;
-  itemsMap: Map<CoordinateKey, GameItem>;
+  items: GameItem[];
 };
 
 export type EffectContext = {

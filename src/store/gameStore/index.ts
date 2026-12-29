@@ -12,8 +12,6 @@ import {
   getThrowableCoordinateKeys,
   isCellWalkable,
   logEntry,
-  mapBuildingsByCoordinate,
-  mapByCoordinate,
 } from "@utils";
 
 import {
@@ -59,13 +57,13 @@ const emptyGame: GameState = {
   players: [],
   currentPlayerIndex: 0,
   stage: TurnStage.start,
-  winner: undefined,
+  winnerId: null,
   boardSize: BOARD_SIZE,
   shelterCoordinate: SHELTER_COORDINATE,
-  buildingsMap: new Map(),
+  buildings: [],
   pods: [],
   podsRevealed: false,
-  itemsMap: new Map(),
+  items: [],
 };
 
 function addLog(log: LogEntry) {
@@ -143,29 +141,17 @@ function disableAllPods(pods: Pod[]): Pod[] {
   }));
 }
 
-function removeItem({
-  itemsMap,
-  coordinateKey,
-}: {
-  itemsMap: GameState["itemsMap"];
-  coordinateKey: CoordinateKey;
-}): GameState["itemsMap"] {
-  const remainingItems = new Map(itemsMap);
-  remainingItems.delete(coordinateKey);
-  return remainingItems;
-}
-
 function finishGame({
   game,
-  winner,
+  winnerId,
 }: {
   game: GameState;
-  winner?: Player;
+  winnerId: GameState["winnerId"];
 }): GameState {
   return {
     ...game,
     stage: TurnStage.end,
-    winner,
+    winnerId,
     podsRevealed: true,
     pods: disableAllPods(game.pods),
   };
@@ -190,7 +176,7 @@ function isMovingAllowed({
   return isCellWalkable({
     coordinate: nextCoordinate,
     boardSize: game.boardSize,
-    buildingsMap: game.buildingsMap,
+    buildings: game.buildings,
   });
 }
 
@@ -212,7 +198,7 @@ function isItemUseAllowed({
   return getThrowableCoordinateKeys({
     origin: player.coordinate,
     range: item.effect.range,
-    buildingsMap: game.buildingsMap,
+    buildings: game.buildings,
   }).has(getCoordinateKey(coordinate));
 }
 
@@ -285,20 +271,18 @@ const useGameStore = create<GameStore>((set, get) => ({
   gameStarted: false,
 
   startGame: (playerConfigs) => {
-    const { players, pods, items } = createGame({
-      playerConfigs,
-      boardSize: emptyGame.boardSize,
-      shelterCoordinate: emptyGame.shelterCoordinate,
-      buildings,
-    });
+    const { boardSize, shelterCoordinate } = emptyGame;
 
     set({
       game: {
         ...emptyGame,
-        players,
-        pods,
-        itemsMap: mapByCoordinate(items),
-        buildingsMap: mapBuildingsByCoordinate(buildings),
+        ...createGame({
+          playerConfigs,
+          boardSize,
+          shelterCoordinate,
+          buildings,
+        }),
+        buildings,
       },
       gameStarted: true,
       selectedItem: null,
@@ -346,7 +330,7 @@ const useGameStore = create<GameStore>((set, get) => ({
     if (!isMovingAllowed({ game, player, nextCoordinate })) return;
 
     const coordinateKey = getCoordinateKey(nextCoordinate);
-    let { pods, itemsMap } = game;
+    let { pods, items } = game;
     let updatedPlayer: Player = {
       ...player,
       coordinate: nextCoordinate,
@@ -369,27 +353,29 @@ const useGameStore = create<GameStore>((set, get) => ({
       }
     }
 
-    const item = itemsMap.get(coordinateKey);
+    const item = items.find(
+      ({ coordinate }) => getCoordinateKey(coordinate) === coordinateKey,
+    );
     if (item?.trigger === Trigger.pickup) {
       updatedPlayer = pickUpItem({ player: updatedPlayer, item });
-      itemsMap = removeItem({ itemsMap, coordinateKey });
+      items = items.filter(({ id }) => id !== item.id);
     }
 
     const movedGame: GameState = {
       ...game,
       players: replacePlayer({ players: game.players, updatedPlayer }),
       pods,
-      itemsMap,
+      items,
     };
 
     if (movedGame.players.every((p) => p.healthPoints <= 0)) {
-      set({ game: finishGame({ game: movedGame }) });
+      set({ game: finishGame({ game: movedGame, winnerId: null }) });
       addLog(logEntry.allPlayersEliminated());
       return;
     }
 
     if (coordinateKey === getCoordinateKey(game.shelterCoordinate)) {
-      set({ game: finishGame({ game: movedGame, winner: player }) });
+      set({ game: finishGame({ game: movedGame, winnerId: player.id }) });
       addLog(logEntry.playerReachedShelter({ playerName: player.name }));
       return;
     }

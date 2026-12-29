@@ -4,6 +4,7 @@ import { activePod, building, idlePod } from "@fixtures";
 import {
   getCoordinateKey,
   getNextCoordinate,
+  isBuildingAt,
   isCellWalkable,
   mapBuildingsByCoordinate,
   mapByCoordinate,
@@ -53,6 +54,14 @@ describe("index", () => {
   });
 
   it.each([
+    { cell: "the first cell of a building", coordinate: { x: 5, y: 5 }, expected: true },
+    { cell: "the last cell of a building", coordinate: { x: 5, y: 6 }, expected: true },
+    { cell: "a cell next to a building", coordinate: { x: 6, y: 5 }, expected: false },
+  ])("isBuildingAt returns $expected for $cell", ({ coordinate, expected }) => {
+    expect(isBuildingAt({ buildings: [building], coordinate })).toBe(expected);
+  });
+
+  it.each([
     { cell: "a free cell", coordinate: { x: 1, y: 1 }, expected: true },
     { cell: "the first cell", coordinate: { x: 0, y: 0 }, expected: true },
     { cell: "the last cell", coordinate: { x: 6, y: 6 }, expected: true },
@@ -62,9 +71,7 @@ describe("index", () => {
     { cell: "past the bottom edge", coordinate: { x: 0, y: 7 }, expected: false },
     { cell: "a building", coordinate: { x: 5, y: 5 }, expected: false },
   ])("isCellWalkable returns $expected for $cell", ({ coordinate, expected }) => {
-    const buildingsMap = new Map([[getCoordinateKey({ x: 5, y: 5 }), building]]);
-
-    expect(isCellWalkable({ coordinate, boardSize: 7, buildingsMap })).toBe(
+    expect(isCellWalkable({ coordinate, boardSize: 7, buildings: [building] })).toBe(
       expected,
     );
   });
