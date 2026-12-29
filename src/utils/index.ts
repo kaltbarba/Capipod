@@ -27,6 +27,22 @@ export const getNextCoordinate = ({
 export const getCoordinateKey = (coordinate: Coordinate): CoordinateKey =>
   `${coordinate.x},${coordinate.y}`;
 
+/** Whether a player can walk onto a cell: inside the board and not a building. */
+export const isCellWalkable = ({
+  coordinate,
+  boardSize,
+  buildingsMap,
+}: {
+  coordinate: Coordinate;
+  boardSize: number;
+  buildingsMap: ReadonlyMap<CoordinateKey, Building>;
+}): boolean =>
+  coordinate.x >= 0 &&
+  coordinate.y >= 0 &&
+  coordinate.x < boardSize &&
+  coordinate.y < boardSize &&
+  !buildingsMap.has(getCoordinateKey(coordinate));
+
 /** Cells reachable by a throw in a straight line. Buildings block the path. */
 export const getThrowableCoordinateKeys = ({
   origin,

@@ -4,6 +4,7 @@ import {
   getNextCoordinate,
   getCoordinateKey,
   getThrowableCoordinateKeys,
+  isCellWalkable,
 } from "@utils";
 
 import {
@@ -67,13 +68,7 @@ export default function Board({
       Direction.right,
     ]) {
       const next = getNextCoordinate({ coordinate, direction });
-      if (
-        next.x < 0 ||
-        next.x >= size ||
-        next.y < 0 ||
-        next.y >= size ||
-        buildingsMap.has(getCoordinateKey(next))
-      ) {
+      if (!isCellWalkable({ coordinate: next, boardSize: size, buildingsMap })) {
         blocked.add(direction);
       }
     }
@@ -159,13 +154,11 @@ export default function Board({
           coordinate: nextCoordinate,
           direction: d,
         });
-        return (
-          adj.x >= 0 &&
-          adj.x < size &&
-          adj.y >= 0 &&
-          adj.y < size &&
-          !buildingsMap.has(getCoordinateKey(adj))
-        );
+        return isCellWalkable({
+          coordinate: adj,
+          boardSize: size,
+          buildingsMap,
+        });
       });
 
       parts.push(

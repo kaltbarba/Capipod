@@ -9,6 +9,7 @@ import {
   getCoordinateKey,
   getNextCoordinate,
   getThrowableCoordinateKeys,
+  isCellWalkable,
   logEntry,
 } from "@utils";
 
@@ -73,17 +74,11 @@ function isMovingAllowed({
   )
     return false;
 
-  if (boardState.buildingsMap.has(getCoordinateKey(nextCoordinate)))
-    return false;
-  if (
-    nextCoordinate.x < 0 ||
-    nextCoordinate.y < 0 ||
-    nextCoordinate.x >= boardState.size ||
-    nextCoordinate.y >= boardState.size
-  )
-    return false;
-
-  return true;
+  return isCellWalkable({
+    coordinate: nextCoordinate,
+    boardSize: boardState.size,
+    buildingsMap: boardState.buildingsMap,
+  });
 }
 
 function isItemUseAllowed({
