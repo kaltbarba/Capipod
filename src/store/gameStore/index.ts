@@ -5,30 +5,16 @@ import buildings from "@/data/buildings";
 import { consumeItem } from "@/game/consumeItem";
 import { createGame } from "@/game/createGame";
 import { finishTurn } from "@/game/finishTurn";
-import { getCurrentPlayer, replacePlayer } from "@/game/players";
-import { activatePod, findPod } from "@/game/pods";
+import { movePlayer } from "@/game/movePlayer";
 import { rollDie } from "@/game/rollDie";
 
 import logStore from "../logStore";
 
 import {
-  getCoordinateKey,
-  getNextCoordinate,
-  isCellWalkable,
-  logEntry,
-} from "@utils";
-
-import {
   TurnStage,
-  Trigger,
-  PodState,
-  type Coordinate,
-  type GameItem,
   type GameState,
   type GameStore,
   type LogEntry,
-  type Player,
-  type Pod,
 } from "@types";
 
 const emptyGame: GameState = {
@@ -46,87 +32,6 @@ const emptyGame: GameState = {
 
 function addLog(log: LogEntry) {
   logStore.getState().addLog(log);
-}
-
-function disableAllPods(pods: Pod[]): Pod[] {
-  return pods.map((pod) => ({
-    ...pod,
-    state: PodState.disabled,
-    activeTurnsRemaining: 0,
-    duration: 0,
-  }));
-}
-
-function finishGame({
-  game,
-  winnerId,
-}: {
-  game: GameState;
-  winnerId: GameState["winnerId"];
-}): GameState {
-  return {
-    ...game,
-    stage: TurnStage.end,
-    winnerId,
-    podsRevealed: true,
-    pods: disableAllPods(game.pods),
-  };
-}
-
-function isMovingAllowed({
-  game,
-  player,
-  nextCoordinate,
-}: {
-  game: GameState;
-  player: Player;
-  nextCoordinate: Coordinate;
-}): boolean {
-  if (
-    !player.stepsRemaining ||
-    player.healthPoints <= 0 ||
-    game.stage !== TurnStage.moving
-  )
-    return false;
-
-  return isCellWalkable({
-    coordinate: nextCoordinate,
-    boardSize: game.boardSize,
-    buildings: game.buildings,
-  });
-}
-
-function takePodDamage({ player, pod }: { player: Player; pod: Pod }): Player {
-  const healthPoints = player.healthPoints - pod.damage;
-
-  addLog(logEntry.podActivated({ playerName: player.name, podName: pod.name }));
-  addLog(
-    logEntry.podDamagedPlayer({
-      playerName: player.name,
-      podDamage: pod.damage,
-      podName: pod.name,
-    }),
-  );
-
-  if (healthPoints <= 0) {
-    addLog(logEntry.playerEliminated({ playerName: player.name }));
-    return { ...player, healthPoints, stepsRemaining: 0 };
-  }
-
-  return { ...player, healthPoints };
-}
-
-function pickUpItem({
-  player,
-  item,
-}: {
-  player: Player;
-  item: GameItem;
-}): Player {
-  addLog(
-    logEntry.itemPickedUp({ playerName: player.name, itemName: item.name }),
-  );
-  return { ...player, inventory: [...player.inventory, item] };
 }
 
 const useGameStore = create<GameStore>((set, get) => ({
@@ -168,68 +73,9 @@ const useGameStore = create<GameStore>((set, get) => ({
   },
 
   movePlayer: (direction) => {
-    const { game } = get();
-    const player = getCurrentPlayer(game);
-    if (!player) return;
-
-    const nextCoordinate = getNextCoordinate({
-      coordinate: player.coordinate,
-      direction,
-    });
-    if (!isMovingAllowed({ game, player, nextCoordinate })) return;
-
-    const coordinateKey = getCoordinateKey(nextCoordinate);
-    let { pods, items } = game;
-    let updatedPlayer: Player = {
-      ...player,
-      coordinate: nextCoordinate,
-      stepsRemaining: player.stepsRemaining - 1,
-    };
-
-    addLog(
-      logEntry.playerMoved({
-        playerName: player.name,
-        coordinate: nextCoordinate,
-        direction,
-      }),
-    );
-
-    const pod = findPod({ pods, coordinateKey });
-    if (pod && pod.state !== PodState.disabled) {
-      updatedPlayer = takePodDamage({ player: updatedPlayer, pod });
-      if (pod.state === PodState.idle) {
-        pods = activatePod({ pods, podId: pod.id });
-      }
-    }
-
-    const item = items.find(
-      ({ coordinate }) => getCoordinateKey(coordinate) === coordinateKey,
-    );
-    if (item?.trigger === Trigger.pickup) {
-      updatedPlayer = pickUpItem({ player: updatedPlayer, item });
-      items = items.filter(({ id }) => id !== item.id);
-    }
-
-    const movedGame: GameState = {
-      ...game,
-      players: replacePlayer({ players: game.players, updatedPlayer }),
-      pods,
-      items,
-    };
-
-    if (movedGame.players.every((p) => p.healthPoints <= 0)) {
-      set({ game: finishGame({ game: movedGame, winnerId: null }) });
-      addLog(logEntry.allPlayersEliminated());
-      return;
-    }
-
-    if (coordinateKey === getCoordinateKey(game.shelterCoordinate)) {
-      set({ game: finishGame({ game: movedGame, winnerId: player.id }) });
-      addLog(logEntry.playerReachedShelter({ playerName: player.name }));
-      return;
-    }
-
-    set({ game: movedGame });
+    const { game, logs } = movePlayer({ game: get().game, direction });
+    set({ game });
+    logs.forEach(addLog);
   },
 
   consumeItem: ({ itemId, coordinate }) => {
