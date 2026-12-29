@@ -12,7 +12,6 @@ import {
   logEntry,
 } from "@fixtures";
 import { setGame } from "@test";
-import { mapBuildingsByCoordinate, mapByCoordinate } from "@utils";
 import {
   TurnStage,
   Direction,
@@ -47,9 +46,18 @@ describe("gameStore", () => {
       ]);
       expect(getGame().stage).toBe(TurnStage.start);
       expect(getGame().pods.length).toBeGreaterThan(0);
-      expect(getGame().itemsMap.size).toBeGreaterThan(0);
-      expect(getGame().buildingsMap.size).toBeGreaterThan(0);
+      expect(getGame().items.length).toBeGreaterThan(0);
+      expect(getGame().buildings.length).toBeGreaterThan(0);
     });
+  });
+
+  it("keeps the whole game when it is converted to JSON and back", () => {
+    gameStore.getState().startGame([
+      { name: player.name, color: player.color },
+      { name: secondPlayer.name, color: secondPlayer.color },
+    ]);
+
+    expect(JSON.parse(JSON.stringify(getGame()))).toStrictEqual(getGame());
   });
 
   describe("restartGame", () => {
@@ -63,7 +71,7 @@ describe("gameStore", () => {
         players: [eliminatedPlayer, secondPlayer],
         currentPlayerIndex: 1,
         stage: TurnStage.end,
-        winner: secondPlayer,
+        winnerId: secondPlayer.id,
         podsRevealed: true,
         pods: [disabledPod],
       });
@@ -80,7 +88,7 @@ describe("gameStore", () => {
       expect(game.players[0].inventory).toHaveLength(0);
       expect(game.currentPlayerIndex).toBe(0);
       expect(game.stage).toBe(TurnStage.start);
-      expect(game.winner).toBeUndefined();
+      expect(game.winnerId).toBeNull();
       expect(game.podsRevealed).toBe(false);
       expect(game.pods.every(({ state }) => state === PodState.idle)).toBe(
         true,
@@ -141,7 +149,7 @@ describe("gameStore", () => {
       setGame({
         players: [{ ...player, healthPoints: 1, stepsRemaining: 3 }],
         pods: [lethalPod],
-        itemsMap: mapByCoordinate([rockItem]),
+        items: [rockItem],
         stage: TurnStage.moving,
       });
       let updates = 0;
@@ -158,7 +166,7 @@ describe("gameStore", () => {
     it("picks up item on landing", () => {
       setGame({
         players: [{ ...player, stepsRemaining: 3 }],
-        itemsMap: mapByCoordinate([potionItem]),
+        items: [potionItem],
         stage: TurnStage.moving,
       });
       gameStore.getState().movePlayer(Direction.down);
@@ -166,7 +174,7 @@ describe("gameStore", () => {
       const updatedPlayer = getGame().players[0];
       expect(updatedPlayer.inventory.length).toBe(1);
       expect(updatedPlayer.inventory[0].id).toBe(potionItem.id);
-      expect(getGame().itemsMap.size).toBe(0);
+      expect(getGame().items).toHaveLength(0);
     });
 
     it("takes damage from idle pod on landing", () => {
@@ -223,9 +231,7 @@ describe("gameStore", () => {
     it("does nothing when moving into a building", () => {
       setGame({
         players: [{ ...player, stepsRemaining: 3 }],
-        buildingsMap: mapBuildingsByCoordinate([
-          { coordinates: [{ x: 1, y: 0 }] },
-        ]),
+        buildings: [{ coordinates: [{ x: 1, y: 0 }] }],
         stage: TurnStage.moving,
       });
       gameStore.getState().movePlayer(Direction.right);
@@ -252,7 +258,7 @@ describe("gameStore", () => {
       });
       gameStore.getState().movePlayer(Direction.right);
 
-      expect(getGame().winner?.id).toBe(player.id);
+      expect(getGame().winnerId).toBe(player.id);
       expect(getGame().stage).toBe(TurnStage.end);
       expect(getGame().podsRevealed).toBe(true);
       expect(getGame().pods.map(({ state }) => state)).toEqual([
@@ -271,7 +277,7 @@ describe("gameStore", () => {
       gameStore.getState().movePlayer(Direction.right);
 
       expect(getGame().stage).toBe(TurnStage.end);
-      expect(getGame().winner).toBeUndefined();
+      expect(getGame().winnerId).toBeNull();
     });
   });
 
@@ -362,9 +368,7 @@ describe("gameStore", () => {
       setGame({
         players: [{ ...player, inventory: [rockItem] }],
         pods: [{ ...idlePod, coordinate }],
-        buildingsMap: mapBuildingsByCoordinate([
-          { coordinates: [{ x: 1, y: 0 }] },
-        ]),
+        buildings: [{ coordinates: [{ x: 1, y: 0 }] }],
       });
       gameStore.getState().consumeItem({ itemId: rockItem.id, coordinate });
 
@@ -498,7 +502,7 @@ describe("gameStore", () => {
     setGame({
       players: [{ ...player, healthPoints: 1, stepsRemaining: 3 }],
       pods: [lethalPod],
-      itemsMap: mapByCoordinate([rockItem]),
+      items: [rockItem],
       stage: TurnStage.moving,
     });
     gameStore.getState().movePlayer(Direction.right);

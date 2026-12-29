@@ -73,9 +73,9 @@ describe("<App />", () => {
 
   it("shows winner overlay when there is a winner", () => {
     useGameStore.setState({ gameStarted: true });
-    setGame({ stage: TurnStage.end, winner: player });
+    setGame({ stage: TurnStage.end, winnerId: player.id, players: [player] });
 
-    render(<App />);
+    renderWithProviders(<App />);
 
     expect(
       screen.getByText(getMessageString("gameEndedWithWinner", { name: player.name })),
@@ -104,14 +104,14 @@ describe("<App />", () => {
 
   it("clicking Play Again resets stage and winner", () => {
     useGameStore.setState({ gameStarted: true });
-    setGame({ stage: TurnStage.end, winner: player, players: [player] });
+    setGame({ stage: TurnStage.end, winnerId: player.id, players: [player] });
 
     renderWithProviders(<App />);
 
     fireEvent.click(screen.getByRole("button", { name: /play again/i }));
 
     expect(useGameStore.getState().game.stage).toBe(TurnStage.start);
-    expect(useGameStore.getState().game.winner).toBeUndefined();
+    expect(useGameStore.getState().game.winnerId).toBeNull();
   });
 
   it("does not show winner overlay without a winner", () => {
@@ -140,7 +140,7 @@ describe("<App />", () => {
     fireEvent.click(screen.getByText("Start Game"));
 
     expect(useGameStore.getState().game.pods.length).toBeGreaterThan(0);
-    expect(useGameStore.getState().game.itemsMap.size).toBeGreaterThan(0);
-    expect(useGameStore.getState().game.buildingsMap.size).toBeGreaterThan(0);
+    expect(useGameStore.getState().game.items.length).toBeGreaterThan(0);
+    expect(useGameStore.getState().game.buildings.length).toBeGreaterThan(0);
   });
 });

@@ -45,39 +45,52 @@ export const mapBuildingsByCoordinate = (
     ),
   );
 
+export const isBuildingAt = ({
+  buildings,
+  coordinate,
+}: {
+  buildings: Building[];
+  coordinate: Coordinate;
+}): boolean =>
+  buildings.some(({ coordinates }) =>
+    coordinates.some(({ x, y }) => x === coordinate.x && y === coordinate.y),
+  );
+
 export const isCellWalkable = ({
   coordinate,
   boardSize,
-  buildingsMap,
+  buildings,
 }: {
   coordinate: Coordinate;
   boardSize: number;
-  buildingsMap: ReadonlyMap<CoordinateKey, Building>;
+  buildings: Building[];
 }): boolean =>
   coordinate.x >= 0 &&
   coordinate.y >= 0 &&
   coordinate.x < boardSize &&
   coordinate.y < boardSize &&
-  !buildingsMap.has(getCoordinateKey(coordinate));
+  !isBuildingAt({ buildings, coordinate });
 
 export const getThrowableCoordinateKeys = ({
   origin,
   range,
-  buildingsMap,
+  buildings,
 }: {
   origin: Coordinate;
   range: number;
-  buildingsMap: ReadonlyMap<CoordinateKey, Building>;
+  buildings: Building[];
 }): Set<CoordinateKey> => {
   const throwableKeys = new Set<CoordinateKey>();
 
   for (const direction of Object.values(Direction)) {
     for (let steps = 1; steps <= range; steps++) {
-      const key = getCoordinateKey(
-        getNextCoordinate({ coordinate: origin, direction, steps }),
-      );
-      if (buildingsMap.has(key)) break;
-      throwableKeys.add(key);
+      const coordinate = getNextCoordinate({
+        coordinate: origin,
+        direction,
+        steps,
+      });
+      if (isBuildingAt({ buildings, coordinate })) break;
+      throwableKeys.add(getCoordinateKey(coordinate));
     }
   }
 

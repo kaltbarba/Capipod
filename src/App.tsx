@@ -13,8 +13,12 @@ import { useGameStore } from "@store";
 import "./App.scss";
 
 function App() {
-  const { stage, winner, boardSize } = useGameStore((state) => state.game);
+  const { players, stage, winnerId, boardSize } = useGameStore(
+    (state) => state.game,
+  );
   const { gameStarted, startGame, restartGame } = useGameStore();
+
+  const winner = players.find(({ id }) => id === winnerId);
 
   if (!gameStarted) {
     return <LobbyScreen onStart={startGame} />;

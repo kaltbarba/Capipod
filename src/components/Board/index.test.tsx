@@ -12,7 +12,6 @@ import {
   building,
 } from "@fixtures";
 import { PodState, TurnStage } from "@types";
-import { mapBuildingsByCoordinate, mapByCoordinate } from "@utils";
 
 const BOARD_SIZE = 7;
 
@@ -31,7 +30,7 @@ describe("<Board />", () => {
     });
 
     it("renders building class on building coordinates", () => {
-      setGame({ buildingsMap: mapBuildingsByCoordinate([building]) });
+      setGame({ buildings: [building] });
 
       const { container } = renderBoard();
 
@@ -100,7 +99,7 @@ describe("<Board />", () => {
 
   describe("item rendering", () => {
     it("renders item icon at item coordinate", () => {
-      setGame({ itemsMap: mapByCoordinate([rockItem]) });
+      setGame({ items: [rockItem] });
 
       const { container } = renderBoard();
 
