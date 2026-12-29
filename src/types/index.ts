@@ -1,3 +1,5 @@
+import type { ButtonHTMLAttributes, FC, ReactNode, SVGProps } from "react";
+
 export type Coordinate = {
   x: number;
   y: number;
@@ -122,4 +124,56 @@ export type GameState = {
 export type GameActionResult = {
   game: GameState;
   logs: LogEntry[];
+};
+
+export type EffectResult = {
+  playerUpdate?: Partial<Player>;
+  gameUpdate?: Partial<Pick<GameState, "pods" | "podsRevealed">>;
+  log?: LogEntry;
+};
+
+export type ConsumeItemParams = {
+  itemId: string;
+  coordinate?: Coordinate;
+};
+
+export interface GameStore {
+  game: GameState;
+  gameStarted: boolean;
+  startGame: (playerConfigs: PlayerConfig[]) => void;
+  restartGame: () => void;
+
+  rollDie: () => void;
+  movePlayer: (direction: Direction) => void;
+  consumeItem: (params: ConsumeItemParams) => void;
+  finishTurn: () => void;
+
+  selectedItem: GameItem | null;
+  setSelectedItem: (item: GameItem | null) => void;
+}
+
+export interface LogState {
+  logs: LogEntry[];
+  addLog: (log: LogEntry) => void;
+  clearLogs: () => void;
+}
+
+export type MessageValue =
+  | ReactNode
+  | ((args: Record<string, ReactNode>) => ReactNode);
+
+export type ButtonProps = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  "disabled"
+> & {
+  isDisabled?: boolean;
+};
+
+export type ItemButtonProps = {
+  quantity: number;
+  isDisabled: boolean;
+  onClick: () => void;
+  iconComponent: FC<SVGProps<SVGSVGElement>>;
+  label: ReactNode;
+  description: ReactNode;
 };

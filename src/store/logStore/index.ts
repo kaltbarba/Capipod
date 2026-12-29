@@ -1,12 +1,6 @@
 import { create } from "zustand";
 
-import type { LogEntry } from "@types";
-
-interface LogState {
-  logs: LogEntry[];
-  addLog: (log: LogEntry) => void;
-  clearLogs: () => void;
-}
+import type { LogState } from "@types";
 
 const useLogStore = create<LogState>((set) => ({
   logs: [],

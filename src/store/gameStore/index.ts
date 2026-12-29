@@ -19,38 +19,17 @@ import {
 } from "@utils";
 
 import {
-  Direction,
   TurnStage,
   Trigger,
   PodState,
   type Coordinate,
   type GameItem,
   type GameState,
+  type GameStore,
   type LogEntry,
   type Player,
-  type PlayerConfig,
   type Pod,
 } from "@types";
-
-type ConsumeItemParams = {
-  itemId: string;
-  coordinate?: Coordinate;
-};
-
-interface GameStore {
-  game: GameState;
-  gameStarted: boolean;
-  startGame: (playerConfigs: PlayerConfig[]) => void;
-  restartGame: () => void;
-
-  rollDie: () => void;
-  movePlayer: (direction: Direction) => void;
-  consumeItem: (params: ConsumeItemParams) => void;
-  finishTurn: () => void;
-
-  selectedItem: GameItem | null;
-  setSelectedItem: (item: GameItem | null) => void;
-}
 
 const emptyGame: GameState = {
   players: [],

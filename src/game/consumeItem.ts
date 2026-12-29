@@ -4,20 +4,14 @@ import {
   PodState,
   type Coordinate,
   type Effect,
+  type EffectResult,
   type GameActionResult,
   type GameItem,
   type GameState,
-  type LogEntry,
   type Player,
 } from "@types";
 import { getCurrentPlayer, replacePlayer } from "./players";
 import { activatePod, findPod } from "./pods";
-
-type EffectResult = {
-  playerUpdate?: Partial<Player>;
-  gameUpdate?: Partial<Pick<GameState, "pods" | "podsRevealed">>;
-  log?: LogEntry;
-};
 
 function isItemUseAllowed({
   game,

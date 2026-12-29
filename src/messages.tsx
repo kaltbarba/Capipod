@@ -1,8 +1,6 @@
 import { type ReactNode } from "react";
 
-type MessageValue =
-  | ReactNode
-  | ((args: Record<string, ReactNode>) => ReactNode);
+import type { MessageValue } from "@types";
 
 export const messages = {
   appName: "CapiPOD",
