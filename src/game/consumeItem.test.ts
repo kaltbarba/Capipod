@@ -12,6 +12,7 @@ import {
   EffectType,
   ItemCategory,
   PodState,
+  TurnStage,
   type GameItem,
   type LogEntry,
 } from "@types";
@@ -140,6 +141,19 @@ describe("consumeItem", () => {
     });
 
     expect(game.players[0]).toEqual(eliminatedPlayer);
+  });
+
+  it("does nothing when the game has ended", () => {
+    const game = {
+      ...emptyGame,
+      players: [{ ...player, inventory: [potionItem] }],
+      stage: TurnStage.end,
+    };
+
+    expect(consumeItem({ game, itemId: potionItem.id })).toEqual({
+      game,
+      logs: [],
+    });
   });
 
   it("does nothing when the current player does not have the item", () => {

@@ -2,6 +2,7 @@ import { getCoordinateKey, getThrowableCoordinateKeys, logEntry } from "@utils";
 import {
   EffectType,
   PodState,
+  TurnStage,
   type Coordinate,
   type Effect,
   type EffectResult,
@@ -24,7 +25,7 @@ function isItemUseAllowed({
   item: GameItem;
   coordinate?: Coordinate;
 }): boolean {
-  if (player.healthPoints <= 0) return false;
+  if (game.stage === TurnStage.end || player.healthPoints <= 0) return false;
   if (item.effect.type !== EffectType.activatePod) return true;
   if (!coordinate) return false;
 

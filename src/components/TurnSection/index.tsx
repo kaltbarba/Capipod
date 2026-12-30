@@ -1,17 +1,16 @@
 import DieIcon from "../../assets/die.svg?react";
 
-import { TurnStage } from "@types";
+import { getCurrentPlayer } from "@/game/players";
+import { canFinishTurn, canRollDie } from "@/game/turnChecks";
 import { useGameStore } from "@store";
 import Button from "@components/Button";
 import { getMessage, getMessageString } from "@/messages";
 
 export default function TurnSection() {
-  const { players, currentPlayerIndex, stage } = useGameStore(
-    (state) => state.game,
-  );
-  const { rollDie, finishTurn } = useGameStore();
+  const { game, rollDie, finishTurn } = useGameStore();
 
-  const currentPlayer = players[currentPlayerIndex];
+  const currentPlayer = getCurrentPlayer(game);
+  const isRollDisabled = !canRollDie(game);
 
   return (
     <section
@@ -39,25 +38,15 @@ export default function TurnSection() {
       <button
         className={[
           "rounded mb-4",
-          currentPlayer?.die || currentPlayer?.stepsRemaining
+          isRollDisabled
             ? "aria-disabled:opacity-30 aria-disabled:cursor-not-allowed"
             : "cursor-pointer",
         ].join(" ")}
         aria-label={getMessageString("rollDie")}
         aria-describedby="turn-status"
-        aria-disabled={
-          stage === TurnStage.end ||
-          !!(currentPlayer?.die || currentPlayer?.stepsRemaining)
-            ? true
-            : undefined
-        }
+        aria-disabled={isRollDisabled ? true : undefined}
         onClick={() => {
-          if (
-            stage === TurnStage.end ||
-            currentPlayer?.die ||
-            currentPlayer?.stepsRemaining
-          )
-            return;
+          if (isRollDisabled) return;
           rollDie();
         }}
       >
@@ -71,11 +60,7 @@ export default function TurnSection() {
         className="w-full"
         aria-describedby="turn-status"
         onClick={finishTurn}
-        isDisabled={
-          stage === TurnStage.end ||
-          !currentPlayer?.die ||
-          !!currentPlayer?.stepsRemaining
-        }
+        isDisabled={!canFinishTurn(game)}
       >
         {getMessage("finishTurn")}
       </Button>

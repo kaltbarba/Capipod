@@ -29,6 +29,19 @@ describe("rollDie", () => {
     ]);
   });
 
+  it.each([TurnStage.moving, TurnStage.end])(
+    "does nothing in the %s stage",
+    (stage) => {
+      const game = {
+        ...emptyGame,
+        players: [{ ...player, die: 4, stepsRemaining: 2 }],
+        stage,
+      };
+
+      expect(rollDie({ game })).toEqual({ game, logs: [] });
+    },
+  );
+
   it("does nothing without a current player", () => {
     expect(rollDie({ game: emptyGame })).toEqual({ game: emptyGame, logs: [] });
   });

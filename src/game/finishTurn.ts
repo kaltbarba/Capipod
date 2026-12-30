@@ -7,6 +7,7 @@ import {
   type Pod,
 } from "@types";
 import { getCurrentPlayer, replacePlayer } from "./players";
+import { canFinishTurn } from "./turnChecks";
 
 function getNextPlayerIndex({
   players,
@@ -33,7 +34,7 @@ function tickPods(pods: Pod[]): Pod[] {
 
 export function finishTurn(game: GameState): GameActionResult {
   const player = getCurrentPlayer(game);
-  if (!player) return { game, logs: [] };
+  if (!player || !canFinishTurn(game)) return { game, logs: [] };
 
   const updatedPlayer: Player = { ...player, die: 0, stepsRemaining: 0 };
 
