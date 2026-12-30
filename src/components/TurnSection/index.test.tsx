@@ -44,7 +44,10 @@ describe("<TurnSection />", () => {
   });
 
   it("Enables finish turn after using all remainig steps", () => {
-    setGame({ players: [{ ...player, die: 6, stepsRemaining: 0 }] });
+    setGame({
+      players: [{ ...player, die: 6, stepsRemaining: 0 }],
+      stage: TurnStage.moving,
+    });
     render(<TurnSection />);
 
     expect(isAriaDisabled(screen.getAllByRole("button")[0])).toBe(true);
@@ -60,7 +63,10 @@ describe("<TurnSection />", () => {
   });
 
   it("shows steps remaining count when player has already rolled", () => {
-    setGame({ players: [{ ...player, die: 4, stepsRemaining: 2 }] });
+    setGame({
+      players: [{ ...player, die: 4, stepsRemaining: 2 }],
+      stage: TurnStage.moving,
+    });
     render(<TurnSection />);
 
     expect(

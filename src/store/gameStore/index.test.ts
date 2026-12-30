@@ -172,7 +172,7 @@ describe("gameStore", () => {
 
   describe("finishTurn", () => {
     it("saves the new turn and clears selectedItem", () => {
-      setGame({ players: [player, secondPlayer] });
+      setGame({ players: [player, secondPlayer], stage: TurnStage.moving });
       gameStore.getState().setSelectedItem(rockItem);
       gameStore.getState().finishTurn();
 
@@ -196,6 +196,11 @@ describe("gameStore", () => {
     expect(currentPlayer.healthPoints).toBe(secondPlayer.healthPoints + 1);
     expect(currentPlayer.coordinate).toEqual({ x: 2, y: 0 });
 
+    const [, movedPlayer] = getGame().players;
+    setGame({
+      ...getGame(),
+      players: [player, { ...movedPlayer, stepsRemaining: 0 }],
+    });
     gameStore.getState().finishTurn();
     expect(getGame().players[0]).toEqual(player);
     expect(getGame().players[1].die).toBe(0);

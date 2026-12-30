@@ -7,6 +7,7 @@ import {
   type Player,
 } from "@types";
 import { getCurrentPlayer, replacePlayer } from "./players";
+import { canRollDie } from "./turnChecks";
 
 export function rollDie({
   game,
@@ -16,7 +17,7 @@ export function rollDie({
   random?: () => number;
 }): GameActionResult {
   const player = getCurrentPlayer(game);
-  if (!player) return { game, logs: [] };
+  if (!player || !canRollDie(game)) return { game, logs: [] };
 
   const die = Math.floor(random() * DIE_SIDES) + 1;
   const updatedPlayer: Player = { ...player, die, stepsRemaining: die };

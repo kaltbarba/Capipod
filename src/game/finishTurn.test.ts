@@ -6,15 +6,16 @@ import {
   player,
   secondPlayer,
 } from "@fixtures";
-import { PodState, TurnStage } from "@types";
+import { PodState, TurnStage, type GameState } from "@types";
 import { finishTurn } from "./finishTurn";
 
+const movingGame = { ...emptyGame, stage: TurnStage.moving };
+
 describe("finishTurn", () => {
-  it("resets player steps and advances to next player", () => {
+  it("resets the die and advances to next player", () => {
     const { game, logs } = finishTurn({
-      ...emptyGame,
-      players: [{ ...player, stepsRemaining: 2, die: 4 }, secondPlayer],
-      stage: TurnStage.moving,
+      ...movingGame,
+      players: [{ ...player, die: 4 }, secondPlayer],
     });
 
     expect(game.players[0].stepsRemaining).toBe(0);
@@ -26,12 +27,15 @@ describe("finishTurn", () => {
 
   it("moves to the second player and back to the first one", () => {
     const secondTurn = finishTurn({
-      ...emptyGame,
+      ...movingGame,
       players: [player, secondPlayer],
     }).game;
     expect(secondTurn.currentPlayerIndex).toBe(1);
 
-    const thirdTurn = finishTurn(secondTurn).game;
+    const thirdTurn = finishTurn({
+      ...secondTurn,
+      stage: TurnStage.moving,
+    }).game;
     expect(thirdTurn.currentPlayerIndex).toBe(0);
   });
 
@@ -39,7 +43,7 @@ describe("finishTurn", () => {
     const eliminatedPlayer = { ...secondPlayer, healthPoints: 0 };
     const thirdPlayer = { ...player, id: "player-3" };
     const { game } = finishTurn({
-      ...emptyGame,
+      ...movingGame,
       players: [player, eliminatedPlayer, thirdPlayer],
     });
 
@@ -48,7 +52,7 @@ describe("finishTurn", () => {
 
   it("keeps the current player when everyone is eliminated", () => {
     const { game } = finishTurn({
-      ...emptyGame,
+      ...movingGame,
       players: [{ ...player, healthPoints: 0 }],
     });
 
@@ -57,7 +61,7 @@ describe("finishTurn", () => {
 
   it("does not damage a player standing on an active pod", () => {
     const { game } = finishTurn({
-      ...emptyGame,
+      ...movingGame,
       players: [{ ...player, coordinate: activePod.coordinate }],
       pods: [activePod],
     });
@@ -69,26 +73,55 @@ describe("finishTurn", () => {
   });
 
   it("counts active pods down until they are disabled", () => {
-    let game = { ...emptyGame, players: [player], pods: [idlePod, activePod] };
+    const finishNextTurn = (game: GameState) =>
+      finishTurn({ ...game, stage: TurnStage.moving }).game;
+    let game: GameState = {
+      ...movingGame,
+      players: [player],
+      pods: [idlePod, activePod],
+    };
     expect(game.pods[1].activeTurnsRemaining).toBe(3);
 
-    game = finishTurn(game).game;
-    game = finishTurn(game).game;
+    game = finishNextTurn(game);
+    game = finishNextTurn(game);
     expect(game.pods[1].activeTurnsRemaining).toBe(1);
 
-    game = finishTurn(game).game;
+    game = finishNextTurn(game);
     expect(game.pods[1].activeTurnsRemaining).toBe(0);
     expect(game.pods[1].state).toBe(PodState.disabled);
     expect(game.pods[0]).toEqual(idlePod);
   });
 
+  it.each([
+    {
+      reason: "before rolling the die",
+      stage: TurnStage.start,
+      stepsRemaining: 0,
+    },
+    { reason: "with steps left", stage: TurnStage.moving, stepsRemaining: 2 },
+    {
+      reason: "when the game has ended",
+      stage: TurnStage.end,
+      stepsRemaining: 0,
+    },
+  ])("does nothing $reason", ({ stage, stepsRemaining }) => {
+    const game = {
+      ...emptyGame,
+      players: [{ ...player, stepsRemaining }, secondPlayer],
+      pods: [activePod],
+      stage,
+    };
+
+    expect(finishTurn(game)).toEqual({ game, logs: [] });
+  });
+
   it("does nothing without a current player", () => {
-    expect(finishTurn(emptyGame)).toEqual({ game: emptyGame, logs: [] });
+    expect(finishTurn(movingGame)).toEqual({ game: movingGame, logs: [] });
   });
 
   it("does not modify the original game", () => {
     const game = {
-      ...emptyGame,
+      ...movingGame,
       players: [{ ...player, die: 4 }, secondPlayer],
       pods: [activePod],
     };
