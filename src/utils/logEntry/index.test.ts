@@ -9,7 +9,12 @@ describe("logEntry", () => {
       direction: "right",
     });
     expect(log.message).toBe("Kenny moved right to [1, 2]");
-    expect(log.timestamp).toBeInstanceOf(Date);
+  });
+
+  it("stays the same when it is converted to JSON and back", () => {
+    const log = logEntry.allPodsRevealed();
+
+    expect(JSON.parse(JSON.stringify(log))).toStrictEqual(log);
   });
 
   it("podDamagedPlayer", () => {

@@ -11,6 +11,16 @@ export function findPod({
   return pods.find((pod) => getCoordinateKey(pod.coordinate) === coordinateKey);
 }
 
+export function isPodVisible({
+  pod,
+  podsRevealed,
+}: {
+  pod: Pod;
+  podsRevealed: boolean;
+}): boolean {
+  return podsRevealed || pod.state !== PodState.idle;
+}
+
 export function activatePod({
   pods,
   podId,

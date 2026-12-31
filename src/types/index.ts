@@ -57,7 +57,7 @@ export type Effect =
   | { type: typeof EffectType.revealPods };
 
 export type LogEntry = {
-  timestamp: Date;
+  timestamp: number;
   message: string;
 };
 
