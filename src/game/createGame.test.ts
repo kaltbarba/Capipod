@@ -12,7 +12,7 @@ import {
   SHELTER_COORDINATE,
 } from "@/constants";
 import { getCoordinateKey } from "@utils";
-import { ItemCategory, PodState } from "@types";
+import { ItemCategory, PodState, TurnStage } from "@types";
 import { createGame } from "./createGame";
 
 const MULTIPLIER = 16807;
@@ -35,9 +35,6 @@ function createTestGame({
       name: `Player ${i + 1}`,
       color: PLAYER_COLORS[i],
     })),
-    boardSize: BOARD_SIZE,
-    shelterCoordinate: SHELTER_COORDINATE,
-    buildings,
     random: createSeededRandom(seed),
   });
 }
@@ -48,6 +45,18 @@ describe("createGame", () => {
     expect(createTestGame({ seed: 1 })).not.toEqual(
       createTestGame({ seed: 2 }),
     );
+  });
+
+  it("starts on the first turn with hidden pods and no winner", () => {
+    expect(createTestGame()).toMatchObject({
+      currentPlayerIndex: 0,
+      stage: TurnStage.start,
+      winnerId: null,
+      podsRevealed: false,
+      boardSize: BOARD_SIZE,
+      shelterCoordinate: SHELTER_COORDINATE,
+      buildings,
+    });
   });
 
   it("never places two things on the same cell", () => {

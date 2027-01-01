@@ -4,7 +4,11 @@ export const SHELTER_COORDINATE = { x: 14, y: 14 };
 export const INITIAL_HEALTH_POINTS = 5;
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 4;
+export const MAX_NAME_LENGTH = 16;
 export const DIE_SIDES = 6;
+
+export const ROOM_CODE_LENGTH = 5;
+export const ROOM_CODE_CHARACTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 export const POD_COPIES = 3;
 
