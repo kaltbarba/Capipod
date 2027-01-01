@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { hideIdlePods } from "@/game/hideIdlePods";
 import { getCurrentPlayer } from "@/game/players";
 import { getMessageString } from "@/messages";
 import { useGameStore } from "@store";
@@ -30,7 +31,7 @@ export default function Board({
   className: string;
 }) {
   const { game, selectedItem, consumeItem } = useGameStore();
-  const { players, pods, items, buildings, stage } = game;
+  const { players, items, buildings, stage } = game;
   const { announcement, directions, move, handleKeyDown } =
     useBoardMovement(size);
 
@@ -42,7 +43,10 @@ export default function Board({
   }, [stage]);
 
   const playersMap = useMemo(() => mapByCoordinate(players), [players]);
-  const podsMap = useMemo(() => mapByCoordinate(pods), [pods]);
+  const podsMap = useMemo(
+    () => mapByCoordinate(hideIdlePods(game).pods),
+    [game],
+  );
   const itemsMap = useMemo(() => mapByCoordinate(items), [items]);
   const buildingsMap = useMemo(
     () => mapBuildingsByCoordinate(buildings),
@@ -101,7 +105,6 @@ export default function Board({
                 pod={podsMap.get(key)}
                 item={itemsMap.get(key)}
                 buildingsMap={buildingsMap}
-                podsRevealed={game.podsRevealed}
                 isShelter={key === shelterKey}
                 isCurrentPlayer={key === currentPlayerKey}
                 isThrowable={throwableCoordinateKeys.has(key)}

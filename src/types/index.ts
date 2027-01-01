@@ -175,7 +175,6 @@ export type CellProps = {
   pod?: Pod;
   item?: GameItem;
   buildingsMap: ReadonlyMap<CoordinateKey, Building>;
-  podsRevealed: boolean;
   isShelter: boolean;
   isCurrentPlayer: boolean;
   isThrowable: boolean;
