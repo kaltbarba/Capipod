@@ -28,7 +28,7 @@ export default function LogSection() {
               className="not-last:border-b not-last:border-border p-2"
             >
               <span className="text-content font-medium text-sm mr-2">
-                [{log.timestamp.toLocaleTimeString()}]:
+                [{new Date(log.timestamp).toLocaleTimeString()}]:
               </span>
               <span className="text-content font-medium">{log.message}</span>
             </div>

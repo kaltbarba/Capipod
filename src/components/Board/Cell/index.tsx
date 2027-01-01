@@ -1,3 +1,4 @@
+import { isPodVisible } from "@/game/pods";
 import { getCoordinateKey, getNextCoordinate } from "@utils";
 import { Direction, PodState, type CellProps } from "@types";
 
@@ -21,7 +22,8 @@ export default function Cell({
   onClick,
 }: CellProps) {
   const building = buildingsMap.get(getCoordinateKey(coordinate));
-  const isPodVisible = pod && (pod.state !== PodState.idle || podsRevealed);
+  const visiblePod =
+    pod && isPodVisible({ pod, podsRevealed }) ? pod : undefined;
 
   const getBorderColor = (direction: Direction) => {
     const neighbourKey = getCoordinateKey(
@@ -46,7 +48,7 @@ export default function Cell({
         "min-w-0 min-h-0 flex justify-center items-center board-cell relative",
         building ? "building" : "",
         isCurrentPlayer ? "current-player" : "",
-        isPodVisible ? pod.state : "",
+        visiblePod?.state ?? "",
         isThrowable ? "selection-highlight cursor-pointer" : "",
       ].join(" ")}
       onClick={onClick}
@@ -65,7 +67,7 @@ export default function Cell({
         <ShelterIcon aria-hidden="true" className="w-full h-full" />
       ) : null}
 
-      {isPodVisible ? <PodTooltip pod={pod} /> : null}
+      {visiblePod ? <PodTooltip pod={visiblePod} /> : null}
     </div>
   );
 }
