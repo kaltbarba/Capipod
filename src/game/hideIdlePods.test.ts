@@ -8,7 +8,7 @@ import {
   rockItem,
   secondPlayer,
 } from "@fixtures";
-import { getPlayerView } from "./getPlayerView";
+import { hideIdlePods } from "./hideIdlePods";
 
 const game = {
   ...emptyGame,
@@ -17,9 +17,9 @@ const game = {
   items: [rockItem],
 };
 
-describe("getPlayerView", () => {
+describe("hideIdlePods", () => {
   it("removes idle pods and keeps the rest of the game", () => {
-    expect(getPlayerView(game)).toEqual({
+    expect(hideIdlePods(game)).toEqual({
       ...game,
       pods: [activePod, disabledPod],
     });
@@ -28,13 +28,13 @@ describe("getPlayerView", () => {
   it("keeps idle pods once they are revealed", () => {
     const revealedGame = { ...game, podsRevealed: true };
 
-    expect(getPlayerView(revealedGame)).toEqual(revealedGame);
+    expect(hideIdlePods(revealedGame)).toEqual(revealedGame);
   });
 
   it("does not modify the original game", () => {
     const originalGame = structuredClone(game);
 
-    getPlayerView(game);
+    hideIdlePods(game);
 
     expect(game).toEqual(originalGame);
   });
