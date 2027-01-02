@@ -1,7 +1,6 @@
 import { create } from "zustand";
 
 import { BOARD_SIZE, SHELTER_COORDINATE } from "@/constants";
-import buildings from "@/data/buildings";
 import { consumeItem } from "@/game/consumeItem";
 import { createGame } from "@/game/createGame";
 import { finishTurn } from "@/game/finishTurn";
@@ -39,19 +38,8 @@ const useGameStore = create<GameStore>((set, get) => ({
   gameStarted: false,
 
   startGame: (playerConfigs) => {
-    const { boardSize, shelterCoordinate } = emptyGame;
-
     set({
-      game: {
-        ...emptyGame,
-        ...createGame({
-          playerConfigs,
-          boardSize,
-          shelterCoordinate,
-          buildings,
-        }),
-        buildings,
-      },
+      game: createGame({ playerConfigs }),
       gameStarted: true,
       selectedItem: null,
     });

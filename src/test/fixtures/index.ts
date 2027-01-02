@@ -5,6 +5,8 @@ import type {
   GameState,
   Building,
   LogEntry,
+  Room,
+  RoomMember,
 } from "../../types";
 import {
   PodState,
@@ -102,6 +104,26 @@ export const emptyGame: GameState = {
   pods: [],
   podsRevealed: false,
   items: [],
+};
+
+export const host: RoomMember = {
+  name: player.name,
+  color: player.color,
+  token: "host-token",
+};
+
+export const guest: RoomMember = {
+  name: secondPlayer.name,
+  color: secondPlayer.color,
+  token: "guest-token",
+};
+
+export const lobbyRoom: Room = {
+  code: "ABCDE",
+  hostToken: host.token,
+  members: [host, guest],
+  game: null,
+  logs: [],
 };
 
 export const logEntry: LogEntry = {

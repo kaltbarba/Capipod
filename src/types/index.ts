@@ -121,6 +121,44 @@ export type GameState = {
   items: GameItem[];
 };
 
+export type RoomMember = PlayerConfig & {
+  token: string;
+};
+
+export type Room = {
+  code: string;
+  hostToken: RoomMember["token"];
+  members: RoomMember[];
+  game: GameState | null;
+  logs: LogEntry[];
+};
+
+export type RoomError =
+  | "invalidName"
+  | "invalidColor"
+  | "colorTaken"
+  | "roomFull"
+  | "gameStarted"
+  | "notHost"
+  | "hostNotRemovable"
+  | "memberNotFound"
+  | "notEnoughPlayers";
+export const RoomError: StringEnum<RoomError> = {
+  invalidName: "invalidName",
+  invalidColor: "invalidColor",
+  colorTaken: "colorTaken",
+  roomFull: "roomFull",
+  gameStarted: "gameStarted",
+  notHost: "notHost",
+  hostNotRemovable: "hostNotRemovable",
+  memberNotFound: "memberNotFound",
+  notEnoughPlayers: "notEnoughPlayers",
+};
+
+export type RoomResult =
+  | { room: Room; error: null }
+  | { room: null; error: RoomError };
+
 export type GameActionResult = {
   game: GameState;
   logs: LogEntry[];

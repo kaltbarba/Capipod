@@ -15,6 +15,7 @@ import * as Tooltip from "@radix-ui/react-tooltip";
 import Button from "@components/Button";
 import type { PlayerConfig } from "@types";
 import { getMessage, getMessageString } from "@/messages";
+import { MAX_NAME_LENGTH } from "@/constants";
 
 export default function PlayerSetupDialog({
   isOpen,
@@ -62,7 +63,7 @@ export default function PlayerSetupDialog({
               <input
                 id="player-name"
                 type="text"
-                maxLength={16}
+                maxLength={MAX_NAME_LENGTH}
                 placeholder={getMessageString("playerNamePlaceholder")}
                 value={name}
                 onChange={(e) => setName(e.target.value)}

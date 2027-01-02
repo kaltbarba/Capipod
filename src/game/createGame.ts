@@ -1,11 +1,14 @@
+import buildings from "@/data/buildings";
 import podConfigs from "@/data/pods";
 import { holoItem, potionItem, rockItem } from "@/data/items";
 import {
+  BOARD_SIZE,
   HOLO_ITEMS_PER_PLAYER,
   INITIAL_HEALTH_POINTS,
   POD_COPIES,
   POTION_ITEMS_PER_PLAYER,
   ROCK_ITEMS_PER_PLAYER,
+  SHELTER_COORDINATE,
 } from "@/constants";
 import {
   getCoordinateKey,
@@ -14,13 +17,11 @@ import {
 } from "@utils";
 import {
   PodState,
-  type Building,
+  TurnStage,
   type Coordinate,
-  type GameItem,
+  type GameState,
   type ItemConfig,
-  type Player,
   type PlayerConfig,
-  type Pod,
 } from "@types";
 
 const itemsPerPlayer: { config: ItemConfig; quantity: number }[] = [
@@ -31,20 +32,14 @@ const itemsPerPlayer: { config: ItemConfig; quantity: number }[] = [
 
 export function createGame({
   playerConfigs,
-  boardSize,
-  shelterCoordinate,
-  buildings,
   random = Math.random,
 }: {
   playerConfigs: PlayerConfig[];
-  boardSize: number;
-  shelterCoordinate: Coordinate;
-  buildings: Building[];
   random?: () => number;
-}): { players: Player[]; pods: Pod[]; items: GameItem[] } {
+}): GameState {
   const occupiedKeys = new Set(
     [
-      shelterCoordinate,
+      SHELTER_COORDINATE,
       ...buildings.flatMap(({ coordinates }) => coordinates),
     ].map(getCoordinateKey),
   );
@@ -52,7 +47,7 @@ export function createGame({
     coordinates.forEach((c) => occupiedKeys.add(getCoordinateKey(c)));
 
   const playerCoordinates = getRandomBorderCoordinates({
-    boardSize,
+    boardSize: BOARD_SIZE,
     totalPlayers: playerConfigs.length,
     occupiedKeys,
     random,
@@ -64,7 +59,7 @@ export function createGame({
     () => podConfigs,
   ).flat();
   const podCoordinates = getRandomCoordinates({
-    boardSize,
+    boardSize: BOARD_SIZE,
     totalElements: allPodConfigs.length,
     occupiedKeys,
     random,
@@ -75,13 +70,20 @@ export function createGame({
     Array.from({ length: quantity * playerConfigs.length }, () => config),
   );
   const itemCoordinates = getRandomCoordinates({
-    boardSize,
+    boardSize: BOARD_SIZE,
     totalElements: allItemConfigs.length,
     occupiedKeys,
     random,
   });
 
   return {
+    currentPlayerIndex: 0,
+    stage: TurnStage.start,
+    winnerId: null,
+    boardSize: BOARD_SIZE,
+    shelterCoordinate: SHELTER_COORDINATE,
+    buildings,
+    podsRevealed: false,
     players: playerConfigs.map(({ name, color }, i) => ({
       id: `player-${i + 1}`,
       name,
